@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - @yield('title')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -303,16 +304,16 @@
 <div class="container-fluid">
     <div class="row flex-nowrap">
         <nav class="col-auto px-0 custom-sidebar">
-            <div class="sidebar-logo">
-                <!-- SVG or img logo -->
-                <svg height="36" width="36" fill="#865fff" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" stroke="#865fff" stroke-width="4" fill="none"/><circle cx="30" cy="30" r="10" stroke="#865fff" stroke-width="3" fill="none"/><circle cx="30" cy="30" r="3" fill="#865fff"/><rect x="28" y="15" width="4" height="18" fill="#865fff" rx="2"/></svg>
+            <div class="sidebar-logo" style="display: flex; align-items: center; justify-content: center; padding: 10px 0;">
+              <!-- purple power SVG icon -->
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="#8B5CFF" stroke-width="3" /><line x1="20" y1="12" x2="20" y2="22" stroke="#8B5CFF" stroke-width="3" stroke-linecap="round" /><circle cx="20" cy="26" r="2.5" fill="#8B5CFF" /></svg>
             </div>
             <div class="sidebar-menu">
                 <a class="sidebar-link @if(request()->is('admin/dashboard')) active @endif" href="/admin/dashboard">
                     <span class="sidebar-icon" style="color:#825fff;"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
                     <span class="sidebar-label">Dashboard</span>
                 </a>
-                <a class="sidebar-link" href="#" id="openEmpSidebar" data-emp-slide>
+                <a href="{{ route('admin.employees') }}" class="sidebar-link">
                     <span class="sidebar-icon">👥</span>
                     <span class="sidebar-label">People</span>
                 </a>
@@ -346,30 +347,6 @@
                 </a>
             </div>
         </nav>
-        <!-- Employee Slide-out Sidebar -->
-        <div id="peopleSidebar" class="emp-sidebar-panel">
-            <div class="emp-sidebar-head d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
-                <span class="fw-bold" style="font-size:1.09rem;">Employees</span>
-                <button onclick="togglePeopleSidebar()" class="btn btn-link p-0" style="font-size:1.5rem; color:#865fff;">×</button>
-            </div>
-            <div class="emp-sidebar-scroll px-3 pb-2">
-            @foreach([
-              ['name' => 'Adeel Zafar', 'pic' => 'https://randomuser.me/api/portraits/men/45.jpg', 'role'=>'Web Developer'],
-              ['name' => 'Aliya Khan', 'pic' => 'https://randomuser.me/api/portraits/women/65.jpg', 'role'=>'Designer'],
-              ['name' => 'Usman Tariq', 'pic' => 'https://randomuser.me/api/portraits/men/33.jpg', 'role'=>'HR Manager'],
-              ['name' => 'Sana Rizvi', 'pic' => 'https://randomuser.me/api/portraits/women/54.jpg', 'role'=>'Accounts'],
-            ] as $emp)
-              <div class="emp-row mb-2">
-                <img src="{{$emp['pic']}}" alt="profile" />
-                <div class="emp-info-col">
-                  <span class="emp-name">{{$emp['name']}}</span>
-                  <span class="emp-role">{{$emp['role']}}</span>
-                </div>
-              </div>
-            @endforeach
-            </div>
-        </div>
-        <div id="sidebarOverlay" class="emp-sidebar-overlay" onclick="togglePeopleSidebar()" style="display:none;"></div>
         <!-- Report Slide-out Sidebar -->
         <div id="reportSidebar" class="report-sidebar-panel">
             <div class="report-sidebar-head d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
@@ -461,35 +438,12 @@
 <!-- jQuery and Slick Slider JS -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // Utility close for all overlays
 function closeAllPanels(except) {
-  if (!except || except !== 'people') { try {document.getElementById('peopleSidebar').classList.remove('open');} catch{} try {document.getElementById('sidebarOverlay').style.display='none'; document.getElementById('sidebarOverlay').classList.remove('show');} catch{} }
   if (!except || except !== 'report') { try {document.getElementById('reportSidebar').classList.remove('open');} catch{} try {document.getElementById('reportOverlay').style.display='none'; document.getElementById('reportOverlay').classList.remove('show');} catch{} }
   if (!except || except !== 'allreports') { try {document.getElementById('allReportsSheet').classList.remove('open');} catch{} try {document.getElementById('allReportsOverlay').classList.remove('open','show'); setTimeout(()=>{document.getElementById('allReportsOverlay').style.display='none';}, 260);} catch{} }
-}
-// People sidebar toggle
-const empBtn = document.getElementById('openEmpSidebar');
-const empPanel = document.getElementById('peopleSidebar');
-const empOverlay = document.getElementById('sidebarOverlay');
-if(empBtn && empPanel && empOverlay) {
-  empBtn.onclick = function(e) {
-    e.preventDefault();
-    const isOpen = empPanel.classList.contains('open');
-    if(isOpen) {
-      empPanel.classList.remove('open');
-      empOverlay.classList.remove('show');
-      setTimeout(()=>{empOverlay.style.display='none';},200);
-    } else {
-      closeAllPanels('people');
-      empPanel.classList.add('open');
-      empOverlay.classList.add('show');
-      empOverlay.style.display='block';
-    }
-  };
-  empOverlay.onclick = () => { empPanel.classList.remove('open'); empOverlay.classList.remove('show'); setTimeout(()=>{empOverlay.style.display='none';},200); };
-  const empCloseBtn = empPanel.querySelector('button');
-  if(empCloseBtn) empCloseBtn.onclick = () => { empPanel.classList.remove('open'); empOverlay.classList.remove('show'); setTimeout(()=>{empOverlay.style.display='none';},200); };
 }
 // Report sidebar toggle
 const repBtn = document.getElementById('openReportSidebar');
