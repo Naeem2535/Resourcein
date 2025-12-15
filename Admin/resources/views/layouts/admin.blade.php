@@ -9,6 +9,10 @@
     <!-- Slick Slider CSS -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
     <style>
+@import url('https://fonts.googleapis.com/css?family=Inter:wght@400;500;600;700&display=swap');
+html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sidebar-label, .dashboard-main, h1, h2, h3, h4, h5, h6, span, td, th, .table, .dropdown-menu {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', Arial, sans-serif !important;
+}
         body { background: #f7faff; }
         .custom-sidebar {
             min-height: 100vh;
@@ -297,8 +301,39 @@
 .btn-purple {background:#7d3bc5;color:#fff;border-radius:8px;padding:6px 16px;border:0;}
 .btn-purple:hover {background:#6941b0;color:#fff;}
 .btn-all-selected {border:1.3px solid #cebbf6;box-shadow:0 1px 4px #d8cff45e;}
-    </style>
-    @yield('head-extra')
+.payroll-sidebar-panel {
+    position: fixed;
+    left: 74px;
+    top: 0;
+    height: 100%;
+    width: 290px;
+    max-width: 92vw;
+    background: #fff;
+    box-shadow: 2px 0 28px #ab97e44b;
+    border-radius: 0 20px 20px 0;
+    z-index: 1031;
+    transform: translateX(-105%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s cubic-bezier(.57,.77,.93,.67), opacity 0.18s;
+    overflow-y: auto;
+    border-right: 1.5px solid #ede4f4;
+}
+.payroll-sidebar-panel.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+.payroll-sidebar-head {
+  border-bottom: 1.2px solid #f1eafd;
+  margin-bottom: 10px;
+}
+.payroll-sidebar-scroll {
+  max-height: calc(100vh - 65px);
+  overflow-y: auto;
+}
+</style>
+@yield('head-extra')
 </head>
 <body>
 <div class="container-fluid">
@@ -317,18 +352,18 @@
                     <span class="sidebar-icon">👥</span>
                     <span class="sidebar-label">People</span>
                 </a>
-                <a class="sidebar-link" href="#">
+                <a class="sidebar-link" href="#" id="openPayrollSidebar">
                     <span class="sidebar-icon">💸</span>
-                    <span class="sidebar-label">Payroll</span>
+                    <span class="sidebar-label">Payslips</span>
                 </a>
                 <a class="sidebar-link" href="#">
                     <span class="sidebar-icon"><svg width="22" height="22" fill="none" stroke="#b8b7cc" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.2"/><path d="M16 3v4M8 3v4" /></svg></span>
                     <span class="sidebar-label">Attendance</span>
                 </a>
-                <a class="sidebar-link" href="#">
-                    <span class="sidebar-icon">❓</span>
-                    <span class="sidebar-label">Requests</span>
-                </a>
+                <a class="sidebar-link" href="#" id="openRequestsSidebar">
+    <span class="sidebar-icon">❓</span>
+    <span class="sidebar-label">Requests</span>
+</a>
                 <a class="sidebar-link" href="#">
                     <span class="sidebar-icon"><svg width="22" height="22" fill="none" stroke="#b8b7cc" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17v-2a4 4 0 014-4h10a4 4 0 014 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
                     <span class="sidebar-label">Assessment</span>
@@ -346,7 +381,51 @@
                     <span class="sidebar-label">System<br/>Settings</span>
                 </a>
             </div>
-        </nav>
+                <!-- Requests Slide-out Sidebar -->
+        <div id="requestsSidebar" class="report-sidebar-panel">
+          <div class="report-sidebar-head d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
+            <span class="fw-bold" style="font-size:1.09rem;">Requests</span>
+            <button onclick="toggleRequestsSidebar()" class="btn btn-link p-0" style="font-size:1.5rem; color:#865fff;">×</button>
+          </div>
+          <div class="report-sidebar-scroll px-2 pb-2">
+  <div class="report-item d-flex align-items-center mb-2 leave-application-request" style="cursor:pointer;">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#91afff; margin-right:8px;">🏖️</span>
+    <span>Leave Application</span>
+    <span class="badge bg-light text-secondary ms-auto" style="font-size:12px;font-weight:500;">New</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#5d60c9; margin-right:8px;">🏡</span>
+    <span>WFH Request</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#fd9a56; margin-right:8px;">⏰</span>
+    <span>Attendance Regularization</span>
+    <span class="badge bg-warning bg-opacity-25 text-warning ms-auto" style="font-size:12px;font-weight:500;">1 Pending</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#9db671; margin-right:8px;">💼</span>
+    <span>Out On Duty</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#be74c0; margin-right:8px;">🧾</span>
+    <span>Expense Claim</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#9fa6b2; margin-right:8px;">💰</span>
+    <span>Loan/Advance Request</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#7cb0b8; margin-right:8px;">🧳</span>
+    <span>Travel Request</span>
+  </div>
+  <div class="report-item d-flex align-items-center mb-2">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#a391d0; margin-right:8px;">📱</span>
+    <span>Asset Request</span>
+  </div>
+</div>
+        </div>
+        <div id="requestsOverlay" class="emp-sidebar-overlay" onclick="toggleRequestsSidebar()" style="display:none;"></div>
+</nav>
         <!-- Report Slide-out Sidebar -->
         <div id="reportSidebar" class="report-sidebar-panel">
             <div class="report-sidebar-head d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
@@ -405,6 +484,22 @@
          </table>
          </div>
         </div>
+        <!-- Payroll Slide-out Sidebar -->
+        <div id="payrollSidebar" class="payroll-sidebar-panel">
+            <div class="payroll-sidebar-head d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
+                <span class="fw-bold" style="font-size:1.09rem;">Payslips</span>
+                <button onclick="togglePayrollSidebar()" class="btn btn-link p-0" style="font-size:1.5rem; color:#865fff;">×</button>
+            </div>
+            <div class="payroll-sidebar-scroll px-2 pb-2 d-flex align-items-center" style="margin-top:23px;">
+              <div style="display:flex;align-items:center;gap:11px;">
+                <span style="background:#edeaff;display:inline-flex;align-items:center;justify-content:center;padding:5px 7px 5px 7px;border-radius:9px 9px 10px 7px;">
+                  <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="none"/><rect x="4.3" y="5.4" width="15.2" height="13.2" rx="3.1" fill="#edeaff"/><rect x="6.6" y="7.3" width="10.6" height="8.6" rx="2.3" fill="#e4dcfb"/><rect x="9.5" y="10.1" width="6.2" height="1.4" rx="0.65" fill="#9b83f8"/><rect x="9.7" y="12.17" width="4.85" height="1.1" rx="0.55" fill="#bb96fd"/><circle cx="14.8" cy="13.73" r="0.6" fill="#8f65f8"/></svg>
+                </span>
+                <span class="fw-bold" style="font-size:16px;color:#6e7796;letter-spacing:.02em;">Payslips</span>
+              </div>
+            </div>
+        </div>
+        <div id="payrollOverlay" class="emp-sidebar-overlay" style="display:none;"></div>
         <main class="col dashboard-main ps-0 ms-0">
             <div class="top-navbar d-flex justify-content-between align-items-center px-3 py-2 shadow-sm mb-3">
                 <div class="d-flex align-items-center">
@@ -491,7 +586,121 @@ if(allReportsBtn && allReportsSheet && allReportsOverlay) {
   const allReportCloseBtn = allReportsSheet.querySelector('button');
   if(allReportCloseBtn) allReportCloseBtn.onclick = () => { allReportsSheet.classList.remove('open'); allReportsOverlay.classList.remove('open','show'); setTimeout(()=>{allReportsOverlay.style.display='none';},260); };
 }
+// Payroll sidebar toggle - id only, no querySelector:
+const payrollBtn = document.getElementById('openPayrollSidebar');
+const payrollPanel = document.getElementById('payrollSidebar');
+const payrollOverlay = document.getElementById('payrollOverlay');
+if(payrollBtn && payrollPanel && payrollOverlay) {
+  payrollBtn.onclick = function(e) {
+    e.preventDefault();
+    const isOpen = payrollPanel.classList.contains('open');
+    if(isOpen) {
+      payrollPanel.classList.remove('open');
+      payrollOverlay.classList.remove('show');
+      setTimeout(()=>{payrollOverlay.style.display='none';},200);
+    } else {
+      payrollPanel.classList.add('open');
+      payrollOverlay.classList.add('show');
+      payrollOverlay.style.display='block';
+    }
+  };
+  payrollOverlay.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
+  const payrollCloseBtn = payrollPanel.querySelector('button');
+  if(payrollCloseBtn) payrollCloseBtn.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
+}
 </script>
 @yield('body-extra')
+<script>
+// Requests Sidebar Toggle
+const openRequestsBtn = document.getElementById('openRequestsSidebar');
+const requestsSidebar = document.getElementById('requestsSidebar');
+const requestsOverlay = document.getElementById('requestsOverlay');
+
+function toggleRequestsSidebar(forceClose) {
+    let isOpen = requestsSidebar.classList.contains('open');
+    if (isOpen || forceClose) {
+        requestsSidebar.classList.remove('open');
+        requestsOverlay.style.display = 'none';
+    } else {
+        requestsSidebar.classList.add('open');
+        requestsOverlay.style.display = 'block';
+    }
+}
+if(openRequestsBtn){
+    openRequestsBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        toggleRequestsSidebar();
+    });
+}
+// Esc to close
+window.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') toggleRequestsSidebar(true);
+});
+</script>
+<!-- Leave Application Modal -->
+<div class="modal fade" id="leaveApplicationModal" tabindex="-1" aria-labelledby="leaveApplicationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="border-radius:18px;margin-top:50px;">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-semibold" id="leaveApplicationModalLabel" style="font-size:1.2rem;color:#7d3bc5;">
+          <span style="font-size:1.4em;vertical-align:middle;margin-right:10px;">🏖️</span>Apply for Leave</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="leaveApplicationForm">
+        <div class="modal-body px-4 py-3">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Leave Type</label>
+              <select class="form-select" name="leaveType" required>
+                <option value="">Select</option>
+                <option>Sick Leave</option>
+                <option>Casual Leave</option>
+                <option>Emergency</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-control" name="startDate" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">End Date</label>
+              <input type="date" class="form-control" name="endDate" required>
+            </div>
+          </div>
+          <div class="mb-3">
+              <label class="form-label">Reason</label>
+              <textarea class="form-control" name="reason" rows="2" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background:#7d3bc5;border:none;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Reliable handler for leave-application-request (even if dynamically re-rendered)
+    document.body.addEventListener('click', function(e) {
+        let target = e.target;
+        if(target.classList.contains('leave-application-request') || target.closest('.leave-application-request')) {
+            var myModal = new bootstrap.Modal(document.getElementById('leaveApplicationModal'));
+            myModal.show();
+        }
+    });
+    // Leave application form SUBMIT
+    var leaveApplicationForm = document.getElementById('leaveApplicationForm');
+    if(leaveApplicationForm) {
+      leaveApplicationForm.onsubmit = function(e) {
+        e.preventDefault();
+        // You can add your AJAX or backend call here
+        alert('Leave application submitted!');
+        bootstrap.Modal.getInstance(document.getElementById('leaveApplicationModal')).hide();
+      }
+    }
+});
+</script>
 </body>
 </html>

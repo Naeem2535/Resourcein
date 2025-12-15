@@ -20,6 +20,20 @@
       <label class="form-label">Department</label>
       <input type="text" class="form-control" name="department" placeholder="Department Name" />
     </div>
+    <div class="col-12 mb-2">
+      <label class="form-label">Role Title</label>
+      <input type="text" class="form-control" name="role_title" placeholder="Role Title (e.g. Senior Developer)" />
+    </div>
+    <div class="col-12 mb-2">
+      <label class="form-label">Role</label>
+      <select class="form-control" name="company_role" style="background:#1a2233;color:#fff;">
+        <option value="">Select Role</option>
+        <option value="Head of Department">Head of Department</option>
+        <option value="Manager">Manager</option>
+        <option value="Employee">Employee</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
   </div>
   <h5 class="mt-3">Contact Information</h5>
   <hr class="my-2">
@@ -35,7 +49,7 @@
       </div>
     </div>
   </div>
-  <h5 class="mt-3">Address</h5>
+  <h5 class="mt-3">Timing</h5>
   <hr class="my-2">
   <div class="row mb-2">
     <div class="col-md-12 mb-2">
