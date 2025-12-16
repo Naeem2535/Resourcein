@@ -332,6 +332,13 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
   max-height: calc(100vh - 65px);
   overflow-y: auto;
 }
+  .loan-adv-inter-font, .loan-adv-inter-font *,
+.loan-adv-inter-font input, .loan-adv-inter-font select, .loan-adv-inter-font textarea, .loan-adv-inter-font button, .loan-adv-inter-font label, .loan-adv-inter-font span, .loan-adv-inter-font .input-group-text,
+.loan-adv-inter-font option, .loan-adv-inter-font optgroup, .loan-adv-inter-font ::placeholder, .loan-adv-inter-font::-webkit-input-placeholder, .loan-adv-inter-font::-moz-placeholder, .loan-adv-inter-font:-ms-input-placeholder, .loan-adv-inter-font::-ms-input-placeholder {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', Arial, sans-serif !important;
+}
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', Arial, sans-serif !important;
+  }
 </style>
 @yield('head-extra')
 </head>
@@ -364,10 +371,10 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
     <span class="sidebar-icon">❓</span>
     <span class="sidebar-label">Requests</span>
 </a>
-                <a class="sidebar-link" href="#">
-                    <span class="sidebar-icon"><svg width="22" height="22" fill="none" stroke="#b8b7cc" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17v-2a4 4 0 014-4h10a4 4 0 014 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-                    <span class="sidebar-label">Assessment</span>
-                </a>
+                <a class="sidebar-link" href="#" id="openAssessmentSidebar">
+    <span class="sidebar-icon"><svg width="22" height="22" fill="none" stroke="#b8b7cc" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17v-2a4 4 0 014-4h10a4 4 0 014 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <span class="sidebar-label">Assessment</span>
+</a>
                 <a class="sidebar-link" href="#">
                     <span class="sidebar-icon"><svg width="22" height="22" fill="none" stroke="#b8b7cc" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="9" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></span>
                     <span class="sidebar-label">Recruitment</span>
@@ -410,10 +417,136 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
     <span class="report-item-icon" style="font-size:1.28rem;color:#be74c0; margin-right:8px;">🧾</span>
     <span>Expense Claim</span>
   </div>
-  <div class="report-item d-flex align-items-center mb-2">
-    <span class="report-item-icon" style="font-size:1.28rem;color:#9fa6b2; margin-right:8px;">💰</span>
-    <span>Loan/Advance Request</span>
+  <div class="report-item d-flex align-items-center mb-2 loan-adv-request" style="cursor:pointer;">
+  <span class="report-item-icon" style="font-size:1.28rem;color:#eab14b; margin-right:8px;">💰</span>
+  <span>Loan/Advance Request</span>
+</div>
+<script>
+// --- Loan/Advance Request Side Overlay ---
+document.body.addEventListener('click', function(e) {
+    let target = e.target;
+    if(target.classList.contains('loan-adv-request') || target.closest('.loan-adv-request')) {
+        openLoanAdvancePanel();
+    }
+});
+function openLoanAdvancePanel() {
+  // Remove old overlay if exists
+  let old = document.getElementById('loanAdvPanelWrapper');
+  if(old) old.remove();
+  // Overlay
+  let overlay = document.createElement('div');
+  overlay.id = 'loanAdvPanelWrapper';
+  overlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1400;background:rgba(80,54,125,0.13);transition:opacity 0.2s;display:block;';
+
+  // Sheet
+  let sheet = document.createElement('div');
+  sheet.style = 'position:fixed;left:74px;top:0;height:100vh;z-index:1410;background:#fff;box-shadow:2px 0 28px #af9bef26,0 8px 18px #c5abf52a;border-radius:0 22px 22px 0;min-width:825px;max-width:1060px;width:61vw;padding:38px 38px 28px 38px;overflow-y:auto;transition:transform 0.27s cubic-bezier(.57,.77,.93,.67),opacity 0.23s;opacity:1;';
+  sheet.innerHTML = `
+  <div class='d-flex justify-content-between align-items-center' style='margin-bottom:0.8rem;'>
+    <div>
+      <h2 class='mb-0 fw-bold' style='font-size:2rem;color:#50516c;'>Loan & Advance Request</h2>
+      <div class='text-muted mb-2' style='font-size:1.01rem;'>Manage loan and advance requests from one place.</div>
+    </div>
+    <button id='loanAdvCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff;'>&times;</button>
   </div>
+  <div class='d-flex align-items-center gap-3 flex-wrap mb-4'>
+    <button class='btn btn-light btn-all-selected' style='background:#e9eafd;color:#7d3bc5;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#7d3bc5;'>All</span>
+    <button class='btn btn-light' style='background:#fff1d8;color:#e0af10;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#e0af10;'>Pending</span>
+    <button class='btn btn-light' style='background:#ecf9ef;color:#46be7b;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#46be7b;'>Completed</span>
+    <button class='btn btn-light' style='background:#fde9e9;color:#f36a6a;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#f36a6a;'>Rejected</span>
+    <button class='btn btn-light' style='background:#fffada;color:#dabf33;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#dabf33;'>Canceling</span>
+    <button class='btn btn-light' style='background:#ffe7e7;color:#e6857b;font-weight:600;border-radius:18px;min-width:38px;'>0</button><span class='me-2' style='font-weight:600;color:#e6857b;'>Cancelled</span>
+    <button id='loanAdvCreateBtn' class='btn btn-purple px-4 py-2 ms-auto' style='background:#7d3bc5;color:#fff;font-weight:600;font-size:14px;min-width:108px;border-radius:11px;'>+ Create</button>
+  </div>
+  <div style='width:100%;display:flex;align-items:center;justify-content:center;padding-top:75px;'>
+    <div style='text-align:center;'>
+      <img src='https://static.thenounproject.com/png/3228152-200.png' width='100' style='opacity:0.27;' alt='No Records'>
+      <div style='color:#9b9bb6;font-weight:600;font-size:1.22rem;margin-top:14px;'>No Records Found!</div>
+    </div>
+  </div>
+  `;
+  overlay.appendChild(sheet);
+  document.body.appendChild(overlay);
+  overlay.onclick = function(e) { if(e.target === overlay || e.target.id==='loanAdvCloseBtn') overlay.remove(); };
+  window.addEventListener('keydown', closeLoanAdvPanelEsc);
+  function closeLoanAdvPanelEsc(e) { if(e.key==='Escape') { overlay.remove(); window.removeEventListener('keydown', closeLoanAdvPanelEsc); } }
+
+  // --- CREATE FORM MODAL ---
+  sheet.querySelector('#loanAdvCreateBtn').onclick = function(ev) {
+    ev.stopPropagation();
+    let formOverlay = document.createElement('div');
+    formOverlay.id = 'loanAdvFormModalOverlay';
+    formOverlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;background:rgba(80,54,125,0.13);z-index:1600;display:flex;align-items:center;justify-content:center;';
+    let formBox = document.createElement('div');
+    formBox.style = "background:#fff;width:900px;max-width:98vw;padding:38px 40px 26px 35px;border-radius:18px;box-shadow:0 8px 50px #a289e326,0 4px 16px #bfb0ee14;position:relative;";
+    formBox.style.background = '#fff'; // force full white
+    // Make sure all children inherit font-family
+    formBox.classList.add('loan-adv-inter-font');
+    formBox.innerHTML = `
+      <div class='d-flex justify-content-between align-items-center mb-4'>
+        <h2 class='mb-0 fw-bold' style='font-size:2rem;color:#50516c;'>Loan & Advances Request <span style='font-weight:500;font-size:1.3rem;color:#b7b7b7;'>Create</span></h2>
+        <button id='loanAdvFormCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff; position:absolute;top:16px;right:22px;'>&times;</button>
+      </div>
+      <form id='loanAdvForm'>
+        <div class='row g-3'>
+          <div class='col-12 col-md-6'>
+            <label class='form-label fw-semibold'>Loan & Advances Type <span style='color:#f36a6a;'>*</span></label>
+            <select class='form-select' required>
+              <option value=''>Select Loan & Advances Type</option>
+              <option value='Loan'>Loan</option>
+              <option value='Advance'>Advance</option>
+            </select>
+          </div>
+          <div class='col-12 col-md-6'>
+            <label class='form-label fw-semibold'>Loan & Advances Category <span style='color:#f36a6a;'>*</span></label>
+            <select class='form-select' required>
+              <option value=''>Select Loan & Advances Category</option>
+              <option>Education</option>
+              <option>Medical</option>
+              <option>Personal</option>
+            </select>
+          </div>
+          <div class='col-12 col-md-6'>
+            <label class='form-label fw-semibold'>Required Loan & Advances amount <span style='color:#f36a6a;'>*</span></label>
+            <div class='input-group'><span class='input-group-text'>Rs</span><input type='number' min='0' class='form-control' placeholder='Enter Amount' required></div>
+          </div>
+          <div class='col-12 col-md-6'>
+            <label class='form-label fw-semibold'>Required Date <span style='color:#f36a6a;'>*</span></label>
+            <input type='date' class='form-control' required>
+          </div>
+          <div class='col-12 col-md-7'>
+            <label class='form-label fw-semibold'>Attachment</label>
+            <input type='file' class='form-control'>
+          </div>
+          <div class='col-12 col-md-5'>
+            <label class='form-label fw-semibold'>Extension No.</label>
+            <input type='text' class='form-control' placeholder='Extension No.'>
+          </div>
+          <div class='col-12'>
+            <label class='form-label fw-semibold'>Reason <span style='color:#f36a6a;'>*</span></label>
+            <textarea class='form-control' rows='2' required></textarea>
+          </div>
+        </div>
+        <div class='d-flex justify-content-end gap-3 mt-4'>
+          <button type='button' class='btn btn-danger px-3' id='loanAdvFormCancelBtn' style='font-weight:600;font-size:1.06rem;padding:7px 28px;'>✖ Cancel</button>
+          <button type='submit' class='btn btn-success px-4' style='font-weight:600;font-size:1.06rem;padding:7px 39px;'>✔ Save</button>
+        </div>
+      </form>
+    `;
+    formOverlay.appendChild(formBox);
+    document.body.appendChild(formOverlay);
+    // Close logic
+    function closeForm() { formOverlay.remove(); }
+    formOverlay.onclick = (e) => { if(e.target===formOverlay) closeForm(); };
+    formBox.querySelector('#loanAdvFormCloseBtn').onclick = closeForm;
+    formBox.querySelector('#loanAdvFormCancelBtn').onclick = closeForm;
+    document.addEventListener('keydown', function escHandler(ev) { if(ev.key==='Escape') { closeForm(); document.removeEventListener('keydown', escHandler); } });
+    // Submit logic (demo only)
+    formBox.querySelector('#loanAdvForm').onsubmit = function(ev) { ev.preventDefault(); alert('Loan & Advance Request Submitted! (frontend-demo)'); closeForm(); };
+  }
+}
+</script>
+
   <div class="report-item d-flex align-items-center mb-2">
     <span class="report-item-icon" style="font-size:1.28rem;color:#7cb0b8; margin-right:8px;">🧳</span>
     <span>Travel Request</span>
@@ -425,6 +558,9 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
 </div>
         </div>
         <div id="requestsOverlay" class="emp-sidebar-overlay" onclick="toggleRequestsSidebar()" style="display:none;"></div>
+<!-- Assessment Slide-out Sidebar (Dynamic)-->
+<div id="assessmentSidebarPanel" style="display:none;"></div>
+<div id="assessmentSidebarOverlay" class="emp-sidebar-overlay" style="display:none;"></div>
 </nav>
         <!-- Report Slide-out Sidebar -->
         <div id="reportSidebar" class="report-sidebar-panel">
@@ -503,9 +639,9 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
         <main class="col dashboard-main ps-0 ms-0">
             <div class="top-navbar d-flex justify-content-between align-items-center px-3 py-2 shadow-sm mb-3">
                 <div class="d-flex align-items-center">
-                    <span class="nav-search-icon me-3">
-                        <svg width="24" height="24" fill="none" stroke="#789" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="18" y1="18" x2="15.5" y2="15.5"/></svg>
-                    </span>
+                    <span class="nav-search-icon me-3 search-modal-trigger" style="cursor:pointer;display:flex;align-items:flex-end;height:18px;min-width:18px;width:18px;">
+    <svg width="15" height="15" fill="none" stroke="#789" stroke-width="2" viewBox="0 0 24 24" style="display:block;align-self:flex-end;font-size:12px;"><circle cx="11" cy="11" r="7"/><line x1="18" y1="18" x2="15.5" y2="15.5"/></svg>
+</span>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <span class="nav-flag">
@@ -607,6 +743,106 @@ if(payrollBtn && payrollPanel && payrollOverlay) {
   payrollOverlay.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
   const payrollCloseBtn = payrollPanel.querySelector('button');
   if(payrollCloseBtn) payrollCloseBtn.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
+}
+</script>
+<!-- SEARCH MODAL HTML (inserted via JS) -->
+<div id="searchNavModalOverlay" style="display:none;"></div>
+<script>
+// Search Modal Overlay (screenshot design)
+const searchIconBtn = document.querySelector('.search-modal-trigger');
+const modalOverlay = document.getElementById('searchNavModalOverlay');
+if(searchIconBtn && modalOverlay){
+  searchIconBtn.onclick = function(){
+    if(modalOverlay.childElementCount===0) {
+      modalOverlay.innerHTML = `
+        <div id='searchNavModalBox' style='position:fixed;top:25px;left:0;right:0;z-index:3000;margin:0 auto;width:720px;max-width:96vw;height:400px;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 8px 40px #7266b826,0 2px 4px #cdc6fd14;font-family:Inter,sans-serif;font-size:15px;'>
+          <div style='background:#873fff0b;padding:17px 19px 11px 18px;display:flex;align-items:center;justify-content:space-between;'>
+            <div style="color:#863cff;font-weight:700;font-size:1.26rem; letter-spacing:.01em;display:flex;align-items:center;gap:11px;">
+              <span style='display:inline-flex;align-items:center;'><svg width="26" height="26" style="margin-right:6px;" fill="none" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#865fff"/><rect x="7.5" y="8.25" width="8.75" height="8.75" rx="2.25" fill="#fff2"/><path d="M9 12h6m-3-3v6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              Navigation
+            </div>
+            <button id='closeSearchNavModalBtn' style='background:none;border:none;font-size:1.8rem;color:#888;outline:none;cursor:pointer;'>&times;</button>
+          </div>
+          <div style="padding:22px 25px 13px 25px;border-bottom:1px solid #f1efff;">
+            <input autofocus type='text' placeholder='Search Navigations' style='width:94%;min-width:90px;max-width:100%;border-radius:6px;border:1.3px solid #ab99dd;padding:8px 13px;font-size:1rem;color:#444;outline:none;height:31px;' />
+          </div>
+          <div style='padding:19px 25px 18px 25px;'>
+            <div style='font-size:14px;font-weight:600;color:#8489a6;margin-bottom:8px;line-height:1.1;'>DASHBOARD</div>
+            <a href='#' style='display:flex;align-items:center;gap:9px;color:#566180;font-size:13px;margin-bottom:13px;text-decoration:none;font-weight:500;'><span style='display:inline-flex;align-items:center;font-size:1rem;'><svg width="18" height="18" fill="none" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="7" rx="1.5" fill="#dee2ec"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.5" fill="#dee2ec"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="#f4f3ff"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="#f4f3ff"/></svg></span>Dashboard</a>
+            <div style='font-size:14px;font-weight:600;color:#8489a6;margin:12px 0 8px 0;line-height:1.1;'>PEOPLE</div>
+            <a href='#' style='display:flex;align-items:center;gap:9px;color:#566180;font-size:13px;text-decoration:none;margin-bottom:7px;font-weight:500;'><span style='display:inline-flex;align-items:center;font-size:1rem;'><svg width='18' height='18' fill='none' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4.5' fill='#c5ccd9'/><rect x='4' y='15' width='16' height='5' rx='2.5' fill='#e8e9f3'/></svg></span>People &gt; Profile</a>
+          </div>
+          <div style='border-top:1px solid #eae7fd;padding:16px 17px 8px 17px;display:flex;gap:20px;align-items:center;justify-content:flex-start;background:#fcfaff;font-size:1.01rem;color:#8b81c9;'>
+            <span style='background:#ece6ff;padding:2.2px 6px;border-radius:5px;font-weight:500;font-size:11px;'>⌘ + E / Ctrl + E</span><span style='margin-left:7px;font-size:13px;'>Open</span>
+<span style='background:#ece6ff;padding:2.2px 6px;border-radius:5px;font-weight:500;font-size:11px;'>↕ Navigate</span><span style='margin-left:7px;font-size:13px;'>Navigate</span>
+<span style='background:#ece6ff;padding:2.2px 6px;border-radius:5px;font-weight:500;font-size:11px;'>Enter</span><span style='margin-left:7px;font-size:13px;'>Select</span>
+<span style='background:#ece6ff;padding:2.2px 6px;border-radius:5px;font-weight:500;font-size:11px;'>Esc</span><span style='margin-left:7px;font-size:13px;'>Close</span>
+          </div>
+        </div>
+      `;
+    }
+    modalOverlay.style.display = 'block';
+    modalOverlay.style.position = 'fixed';
+    modalOverlay.style.top = 0;
+    modalOverlay.style.left = 0;
+    modalOverlay.style.width = '100vw';
+    modalOverlay.style.height = '100vh';
+    modalOverlay.style.background = 'rgba(64,48,112,0.10)';
+    modalOverlay.style.zIndex = 2999;
+    modalOverlay.onclick = function(e) {
+      // Only close when clicking on overlay, NOT modal
+      if (e.target === modalOverlay) { modalOverlay.style.display = 'none'; }
+    }
+    // Close Btn & ESC
+    setTimeout(() => {
+      const closeBtn = document.getElementById('closeSearchNavModalBtn');
+      if(closeBtn) closeBtn.onclick = ()=>{modalOverlay.style.display = 'none'};
+    }, 100);
+    document.addEventListener('keydown', function escHandler(ev) {
+      if(ev.key==='Escape'){modalOverlay.style.display = 'none';document.removeEventListener('keydown',escHandler);}
+    });
+  }
+}
+</script>
+<script>
+// Assessment Sidebar Toggle (like screenshot)
+const assBtn = document.getElementById('openAssessmentSidebar');
+const assPanel = document.getElementById('assessmentSidebarPanel');
+const assOverlay = document.getElementById('assessmentSidebarOverlay');
+if(assBtn && assPanel && assOverlay){
+  assBtn.onclick = function(e){
+    e.preventDefault();
+    if(assPanel.classList.contains('open')){
+      assPanel.classList.remove('open');assPanel.style.display='none';assOverlay.classList.remove('show');assOverlay.style.display='none';
+      return;
+    }
+    // Build content (matching your shared screenshot)
+    assPanel.innerHTML = `
+    <div style="min-width:260px;max-width:340px;width:96vw;position:fixed;left:74px;top:0;height:100vh;z-index:1208;background:#fff;border-radius:0 18px 18px 0;box-shadow:2px 0 28px #bbaef930,0 1px 0 #edeaff;display:flex;flex-direction:column;align-items:center;padding:32px 0 0 0;">
+      <div style="padding-bottom:18px;text-align:center;">
+        <img src="/images/nasksoft-logo.png" alt="logo" style="height:36px;width:auto;display:block;margin:0 auto 13px;max-width:130px;object-fit:contain;" />
+      </div>
+      <div style="width:100%;padding:0 38px 0 32px;">
+        <div style="margin:16px 0 22px 0;">
+          <a href="#" style="display:flex;align-items:center;gap:11px;color:#8b92a0;text-decoration:none;font-size:1.01rem;font-weight:500;margin:19px 0;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;font-size:1.44rem;"><svg width='29' height='28' viewBox='0 0 20 20' fill='none'><path d='M2 15V13C2 10.2386 4.23858 8 7 8H13C15.7614 8 18 10.2386 18 13V15' stroke='#8293AE' stroke-width='1.48'/><path d='M10 10.5C11.6569 10.5 13 9.15685 13 7.5C13 5.84315 11.6569 4.5 10 4.5C8.34315 4.5 7 5.84315 7 7.5C7 9.15685 8.34315 10.5 10 10.5Z' stroke='#8293AE' stroke-width='1.48'/></svg></span>
+            Performance
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:11px;color:#8b92a0;text-decoration:none;font-size:1.01rem;font-weight:500;margin:19px 0;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;font-size:1.31rem;"><svg width='23' height='23' viewBox='0 0 20 20' fill='none'><path d='M6 9V4C6 3.44772 6.44772 3 7 3H13C13.5523 3 14 3.44772 14 4V9' stroke='#8293AE' stroke-width='1.48'/><rect x='2' y='9' width='16' height='8' rx='2' stroke='#8293AE' stroke-width='1.48'/><path d='M6 17V15C6 14.4477 6.44772 14 7 14H13C13.5523 14 14 14.4477 14 15V17' stroke='#8293AE' stroke-width='1.48'/></svg></span>
+            Probations
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:11px;color:#8b92a0;text-decoration:none;font-size:1.01rem;font-weight:500;margin:19px 0;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;font-size:1.19rem;"><svg width='22' height='22' viewBox='0 0 20 20' fill='none'><circle cx='10' cy='10' r='8' stroke='#8293AE' stroke-width='1.48'/><path d='M10 6V10L13 13' stroke='#8293AE' stroke-width='1.48'/></svg></span>
+            Settings
+          </a>
+        </div>
+      </div>
+    </div>`;
+    assPanel.classList.add('open');assPanel.style.display='block';assOverlay.classList.add('show');assOverlay.style.display='block';
+    // Overlay click closes
+    assOverlay.onclick=()=>{assPanel.classList.remove('open');assPanel.style.display='none';assOverlay.classList.remove('show');assOverlay.style.display='none';};
+  };
 }
 </script>
 @yield('body-extra')

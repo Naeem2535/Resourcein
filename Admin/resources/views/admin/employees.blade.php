@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Close modal and reset edit mode
       var modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
       if (modal) modal.hide();
-      form.reset();
+      form.reset();  
       delete form.currentEditingRow;
     } else {
       // Normal add
