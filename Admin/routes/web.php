@@ -13,3 +13,22 @@ Route::get('/admin/dashboard', function () {
 
 Route::get('/admin/employees', [EmployeeController::class, 'index'])->name('admin.employees');
 Route::post('/admin/employees', [EmployeeController::class, 'store'])->name('admin.employees.store');
+Route::put('/admin/employees/{id}', [EmployeeController::class, 'update'])->name('admin.employees.update');
+Route::delete('/admin/employees/{id}', [EmployeeController::class, 'destroy'])->name('admin.employees.destroy');
+
+// Test route to verify database connection
+Route::get('/test-db', function() {
+    try {
+        $count = \DB::table('users')->count();
+        return response()->json([
+            'success' => true,
+            'message' => 'Database connected!',
+            'user_count' => $count
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database error: ' . $e->getMessage()
+        ]);
+    }
+});

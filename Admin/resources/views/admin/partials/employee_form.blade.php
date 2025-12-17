@@ -18,7 +18,10 @@
   <div class="row mb-2">
     <div class="col-md-12 mb-2">
       <label class="form-label">Department</label>
-      <input type="text" class="form-control" name="department" placeholder="Department Name" />
+      <select class="form-control" name="department" id="employeeDepartmentSelect" style="background:#1a2233;color:#fff;">
+        <option value="">Select Department</option>
+        <!-- Departments will be added here dynamically -->
+      </select>
     </div>
     <div class="col-12 mb-2">
       <label class="form-label">Role Title</label>
@@ -39,8 +42,8 @@
   <hr class="my-2">
   <div class="row mb-2">
     <div class="col-md-6 mb-2">
-      <label class="form-label">E-mail</label>
-      <input type="email" class="form-control" name="email" />
+      <label class="form-label">E-mail *</label>
+      <input type="email" class="form-control" name="email" required />
     </div>
     <div class="col-md-6 mb-2">
       <label class="form-label">Phone</label>

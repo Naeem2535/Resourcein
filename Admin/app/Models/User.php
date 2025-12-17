@@ -25,6 +25,9 @@ class User extends Authenticatable
         'phone',
         'address',
         'shifting_time',
+        'role_title',
+        'company_role',
+        'profile_pic',
     ];
 
     /**
