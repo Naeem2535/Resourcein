@@ -794,7 +794,7 @@ if(searchIconBtn && modalOverlay){
       if (e.target === modalOverlay) { modalOverlay.style.display = 'none'; }
     }
     // Close Btn & ESC
-    setTimeout(() => {
+    setTimeout(() => { 
       const closeBtn = document.getElementById('closeSearchNavModalBtn');
       if(closeBtn) closeBtn.onclick = ()=>{modalOverlay.style.display = 'none'};
     }, 100);

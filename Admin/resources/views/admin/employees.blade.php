@@ -153,7 +153,6 @@
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  const form = document.getElementById('employee-register-form');
   const allUsersCountEl = document.getElementById('allUsersCount');
   const tbody = document.getElementById('employee-table-body');
   const searchInput = document.getElementById('employee-search');
@@ -167,13 +166,374 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   const csrfToken = csrfMeta.getAttribute('content');
   
-  if (!form) {
-    console.error('Form not found!');
-    return;
+  // Function to get form - try multiple times if needed
+  function getForm() {
+    let form = document.getElementById('employee-register-form');
+    if (!form) {
+      // Try to find it in the modal
+      const modal = document.getElementById('newEmployeeModal');
+      if (modal) {
+        form = modal.querySelector('#employee-register-form');
+      }
+    }
+    return form;
   }
   
-  console.log('Form initialized:', form);
-  console.log('CSRF Token:', csrfToken);
+  // Function to handle form submission
+  function handleFormSubmit(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    const form = e ? e.target : document.getElementById('employee-register-form');
+    console.log('=== FORM SUBMISSION STARTED ===');
+    console.log('Form:', form);
+    
+    const formData = new FormData(form);
+    const employeeId = form.currentEditingEmployeeId;
+    const isEdit = !!employeeId;
+    
+    console.log('Is Edit:', isEdit);
+    console.log('Employee ID:', employeeId);
+    console.log('Form Data:');
+    for (let pair of formData.entries()) {
+      console.log('  ' + pair[0] + ': ' + pair[1]);
+    }
+    
+    // Show loading state
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.innerHTML : 'SUBMIT';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Saving...';
+    }
+
+    const url = isEdit ? `/admin/employees/${employeeId}` : '/admin/employees';
+    const method = isEdit ? 'PUT' : 'POST';
+    
+    // Add _method for PUT request
+    if (isEdit) {
+      formData.append('_method', 'PUT');
+    }
+    
+    console.log('Request URL:', url);
+    console.log('Request Method:', method);
+    console.log('CSRF Token:', csrfToken ? 'Found' : 'Missing!');
+
+    fetch(url, {
+      method: method,
+      headers: {
+        'X-CSRF-TOKEN': csrfToken,
+        'Accept': 'application/json'
+      },
+      body: formData
+    })
+    .then(response => {
+      console.log('=== RESPONSE RECEIVED ===');
+      console.log('Status:', response.status);
+      console.log('Status Text:', response.statusText);
+      console.log('OK:', response.ok);
+      
+      // Get response text first to see what we're dealing with
+      return response.text().then(text => {
+        console.log('Response Text:', text);
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          console.error('Failed to parse JSON:', e);
+          console.error('Response was:', text);
+          throw new Error('Invalid JSON response from server: ' + text.substring(0, 100));
+        }
+      });
+    })
+    .then(data => {
+      console.log('=== PARSED RESPONSE ===');
+      console.log('Response Data:', data);
+      
+      if (data && data.success && data.employee) {
+        const employee = data.employee;
+        console.log('=== SUCCESS ===');
+        console.log('Employee saved to database!');
+        console.log('Employee ID:', employee.id);
+        console.log('Employee Name:', employee.name);
+        
+        // Add data to table immediately
+        console.log('=== ADDING DATA TO TABLE ===');
+        console.log('Employee:', employee);
+        
+        const tbody = document.getElementById('employee-table-body');
+        console.log('Table body found:', tbody ? 'YES' : 'NO');
+        
+        if (!tbody) {
+          console.error('ERROR: Table body not found!');
+          alert('Error: Table body not found. Please refresh the page.');
+          return;
+        }
+        
+        // Create new row
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-employee-id', employee.id);
+        
+        // Get image source
+        let imgSrc = 'https://randomuser.me/api/portraits/men/' + (Math.floor(Math.random() * 30) + 20) + '.jpg';
+        if (employee.profile_pic) {
+          imgSrc = '/' + employee.profile_pic;
+        }
+        
+        tr.innerHTML = `
+          <td><input type='checkbox' /></td>
+          <td>
+            <div class='d-flex align-items-center'>
+              <img src='${imgSrc}' class='rounded-circle me-2' width='40' height='40' alt='Profile' />
+              <div>
+                <div class='fw-bold'>${employee.name || '--'}</div>
+                <h6 style='font-size:13px;font-weight:500;color:#76808d;margin:0;line-height:1.3;'>${employee.company_role || '--'}</h6>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class='fw-bold'>${employee.phone || '-'}</div>
+            <small class='text-muted'>${employee.email || '--'}</small>
+          </td>
+          <td><span class='badge bg-success-subtle text-success'>Available</span></td>
+          <td>${employee.department || '--'}</td>
+          <td>${employee.role_title || '--'}</td>
+          <td>${employee.shifting_time || '--'}</td>
+          <td class='d-flex align-items-center gap-1'>
+            <button type='button' class='btn btn-sm btn-info employee-view d-flex align-items-center justify-content-center'>
+              <i class='bi bi-eye-fill me-1' style='font-size:1.12em;color:#fff;'></i>View
+            </button>
+            <button type='button' class='btn btn-sm btn-warning employee-edit d-flex align-items-center justify-content-center' data-employee-id='${employee.id}'>
+              <i class='bi bi-pencil-fill me-1' style='font-size:1.12em;'></i>Edit
+            </button>
+            <button type='button' class='btn btn-sm btn-danger employee-delete d-flex align-items-center justify-content-center' data-employee-id='${employee.id}'>
+              <i class='bi bi-trash-fill me-1' style='font-size:1.12em;color:#fff;'></i>Delete
+            </button>
+          </td>
+        `;
+        
+        // Add row at the top of table
+        if (tbody.firstChild) {
+          tbody.insertBefore(tr, tbody.firstChild);
+        } else {
+          tbody.appendChild(tr);
+        }
+        
+        console.log('✓ Row added to table!');
+        console.log('Total rows in table:', tbody.children.length);
+        
+        // Update count
+        const countEl = document.getElementById('allUsersCount');
+        if (countEl) {
+          const currentCount = parseInt(countEl.textContent) || 0;
+          countEl.textContent = currentCount + 1;
+          console.log('✓ Count updated to:', currentCount + 1);
+        } else {
+          console.error('Count element not found!');
+        }
+        
+        console.log('✓✓✓ DATA SUCCESSFULLY ADDED TO TABLE ✓✓✓');
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
+        if (modal) {
+          modal.hide();
+        }
+        
+        // Reset form
+        if (form) {
+          form.reset();
+          delete form.currentEditingEmployeeId;
+          delete form.currentEditingRow;
+        }
+        
+        // Show success message
+        alert('Employee saved successfully! Data is now showing in Teams list.');
+        
+        // Data is already added to table above - NO PAGE RELOAD NEEDED
+        
+      } else {
+        console.error('Response indicates failure:', data);
+        const errorMsg = data.message || data.error || 'Unknown error occurred';
+        alert('Error: ' + errorMsg);
+        if (data.errors) {
+          console.error('Validation errors:', data.errors);
+          const errors = Object.values(data.errors).flat().join('\n');
+          alert('Validation Errors:\n' + errors);
+        }
+      }
+    })
+    .catch(error => {
+      console.error('=== FETCH ERROR ===');
+      console.error('Error object:', error);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+      
+      let errorMessage = 'Error saving employee. Please check console for details.';
+      if (error.message) {
+        errorMessage = 'Error: ' + error.message;
+      }
+      alert(errorMessage);
+    })
+    .finally(() => {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnText;
+      }
+    });
+  }
+  
+  // Attach form listener when modal is shown - THIS IS CRITICAL
+  const newEmployeeModal = document.getElementById('newEmployeeModal');
+  if (newEmployeeModal) {
+    newEmployeeModal.addEventListener('shown.bs.modal', function() {
+      console.log('=== MODAL OPENED - ATTACHING FORM HANDLER ===');
+      setTimeout(function() {
+        const form = document.getElementById('employee-register-form');
+        if (form) {
+          console.log('✓ Form found in modal!');
+          
+          // Remove ALL existing listeners by cloning the form
+          const newForm = form.cloneNode(true);
+          form.parentNode.replaceChild(newForm, form);
+          
+          // Get the new form reference
+          const actualForm = document.getElementById('employee-register-form');
+          
+          // Attach submit handler directly
+          actualForm.addEventListener('submit', function(e) {
+            console.log('=== FORM SUBMIT EVENT FIRED ===');
+            e.preventDefault();
+            e.stopPropagation();
+            handleFormSubmit(e);
+            return false;
+          });
+          
+          console.log('✓ Form submit listener attached successfully!');
+        } else {
+          console.error('✗ Form not found in modal!');
+        }
+      }, 200);
+    });
+  }
+  
+  // SIMPLE DIRECT SOLUTION - Handle form submission
+  document.addEventListener('submit', function(e) {
+    if (e.target && e.target.id === 'employee-register-form') {
+      console.log('=== FORM SUBMITTED ===');
+      e.preventDefault();
+      e.stopPropagation();
+      handleFormSubmit(e);
+      return false;
+    }
+  });
+  
+  // DIRECT BUTTON CLICK HANDLER - SIMPLE AND GUARANTEED TO WORK
+  document.addEventListener('click', function(e) {
+    // Check if clicked element is submit button or inside submit button
+    const submitBtn = e.target.closest('button[type="submit"]');
+    if (submitBtn && submitBtn.closest('#employee-register-form')) {
+      console.log('=== SUBMIT BUTTON CLICKED ===');
+      alert('Submit button clicked! Form will be submitted now...');
+      
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      
+      const form = document.getElementById('employee-register-form');
+      if (!form) {
+        console.error('ERROR: Form not found!');
+        alert('ERROR: Form not found! Please refresh the page.');
+        return false;
+      }
+      
+      // Validate form
+      if (!form.checkValidity()) {
+        console.log('Form validation failed');
+        form.reportValidity();
+        return false;
+      }
+      
+      console.log('Form is valid, calling handleFormSubmit...');
+      // Call handler directly
+      handleFormSubmit({ target: form, preventDefault: () => {}, stopPropagation: () => {} });
+      return false;
+    }
+  }, true);
+
+  // Helper function to update or add employee row
+  function updateOrAddEmployeeRow(employee, imgSrc, isEdit, form) {
+    console.log('=== UPDATING TABLE ===');
+    console.log('Is Edit:', isEdit);
+    console.log('Employee:', employee);
+    console.log('Image Source:', imgSrc);
+    
+    if (isEdit && form && form.currentEditingRow) {
+      // Update existing row
+      console.log('Updating existing row...');
+      const row = form.currentEditingRow;
+      const imgEl = row.querySelector('img');
+      if (imgEl) imgEl.src = imgSrc;
+      
+      const nameEl = row.querySelectorAll('.fw-bold')[0];
+      if (nameEl) nameEl.innerText = employee.name || '--';
+      
+      const roleEl = row.querySelector('h6');
+      if (roleEl) roleEl.innerText = employee.company_role || '--';
+      
+      const contactCell = row.querySelectorAll('td')[2];
+      if (contactCell) {
+        contactCell.innerHTML = `<div class='fw-bold'>${employee.phone || '-'}</div><small class='text-muted'>${employee.email || '--'}</small>`;
+      }
+      
+      const deptCell = row.querySelectorAll('td')[4];
+      if (deptCell) deptCell.innerText = employee.department || '--';
+      
+      const roleTitleCell = row.querySelectorAll('td')[5];
+      if (roleTitleCell) roleTitleCell.innerText = employee.role_title || '--';
+      
+      const shiftCell = row.querySelectorAll('td')[6];
+      if (shiftCell) shiftCell.innerText = employee.shifting_time || '--';
+      
+      row.setAttribute('data-employee-id', employee.id);
+      
+      const editBtn = row.querySelector('.employee-edit');
+      const deleteBtn = row.querySelector('.employee-delete');
+      if (editBtn) editBtn.setAttribute('data-employee-id', employee.id);
+      if (deleteBtn) deleteBtn.setAttribute('data-employee-id', employee.id);
+      
+      console.log('Row updated successfully');
+    } else {
+      // Add new row
+      console.log('Adding new row to table...');
+      addRowToTable(employee, imgSrc);
+      console.log('Row added successfully');
+    }
+    
+    // Close modal and reset form
+    if (form) {
+      form.reset();
+      delete form.currentEditingEmployeeId;
+      delete form.currentEditingRow;
+    }
+    
+    const successMsg = isEdit ? 'Employee updated successfully!' : 'Employee registered successfully!';
+    console.log('=== FORM SUBMISSION COMPLETE ===');
+    
+    // Close modal first
+    const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
+    if (modal) {
+      modal.hide();
+      console.log('Modal closed');
+    }
+    
+    // Show success message
+    alert(successMsg);
+    
+    // Reload page immediately to show fresh data from database
+    window.location.reload();
+  }
 
   // Helper function to add row to table
   function addRowToTable(employee, imgSrc) {
@@ -280,165 +640,99 @@ document.addEventListener('DOMContentLoaded', function() {
       let shift = row.querySelectorAll('td')[6] ? row.querySelectorAll('td')[6].innerText.trim() : '';
       let companyRole = row.querySelector('h6')?.innerText.trim() || '';
       
-      // Fill form
-      form.elements['name'].value = name;
-      form.elements['department'].value = department;
-      form.elements['role_title'].value = role_title;
-      form.elements['company_role'].value = companyRole;
-      form.elements['email'].value = email;
-      form.elements['phone'].value = phone;
-      if(form.elements['shifting_time']) form.elements['shifting_time'].value = shift;
-      
-      // Store employee ID for update
-      form.currentEditingEmployeeId = employeeId;
-      form.currentEditingRow = row;
+      // Get form reference for editing
+      const editForm = getForm();
+      if (editForm) {
+        // Fill form
+        editForm.elements['name'].value = name;
+        editForm.elements['department'].value = department;
+        editForm.elements['role_title'].value = role_title;
+        editForm.elements['company_role'].value = companyRole;
+        editForm.elements['email'].value = email;
+        editForm.elements['phone'].value = phone;
+        if(editForm.elements['shifting_time']) editForm.elements['shifting_time'].value = shift;
+        
+        // Store employee ID for update
+        editForm.currentEditingEmployeeId = employeeId;
+        editForm.currentEditingRow = row;
+      }
       
       var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('newEmployeeModal'));
       modal.show();
     }
   });
 
-  // Form submit handler - Save to database
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(form);
-    const employeeId = form.currentEditingEmployeeId;
-    const isEdit = !!employeeId;
-    
-    // Debug: Log form data
-    console.log('Form submitted!');
+  // Helper function to update or add employee row
+  function updateOrAddEmployeeRow(employee, imgSrc, isEdit, form) {
+    console.log('=== UPDATING TABLE ===');
     console.log('Is Edit:', isEdit);
-    console.log('Employee ID:', employeeId);
-    for (let pair of formData.entries()) {
-      console.log(pair[0] + ': ' + pair[1]);
+    console.log('Employee:', employee);
+    console.log('Image Source:', imgSrc);
+    
+    if (isEdit && form && form.currentEditingRow) {
+      // Update existing row
+      console.log('Updating existing row...');
+      const row = form.currentEditingRow;
+      const imgEl = row.querySelector('img');
+      if (imgEl) imgEl.src = imgSrc;
+      
+      const nameEl = row.querySelectorAll('.fw-bold')[0];
+      if (nameEl) nameEl.innerText = employee.name || '--';
+      
+      const roleEl = row.querySelector('h6');
+      if (roleEl) roleEl.innerText = employee.company_role || '--';
+      
+      const contactCell = row.querySelectorAll('td')[2];
+      if (contactCell) {
+        contactCell.innerHTML = `<div class='fw-bold'>${employee.phone || '-'}</div><small class='text-muted'>${employee.email || '--'}</small>`;
+      }
+      
+      const deptCell = row.querySelectorAll('td')[4];
+      if (deptCell) deptCell.innerText = employee.department || '--';
+      
+      const roleTitleCell = row.querySelectorAll('td')[5];
+      if (roleTitleCell) roleTitleCell.innerText = employee.role_title || '--';
+      
+      const shiftCell = row.querySelectorAll('td')[6];
+      if (shiftCell) shiftCell.innerText = employee.shifting_time || '--';
+      
+      row.setAttribute('data-employee-id', employee.id);
+      
+      const editBtn = row.querySelector('.employee-edit');
+      const deleteBtn = row.querySelector('.employee-delete');
+      if (editBtn) editBtn.setAttribute('data-employee-id', employee.id);
+      if (deleteBtn) deleteBtn.setAttribute('data-employee-id', employee.id);
+      
+      console.log('Row updated successfully');
+    } else {
+      // Add new row
+      console.log('Adding new row to table...');
+      addRowToTable(employee, imgSrc);
+      console.log('Row added successfully');
     }
     
-    // Show loading state
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalBtnText = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = 'Saving...';
-
-    const url = isEdit ? `/admin/employees/${employeeId}` : '/admin/employees';
-    const method = isEdit ? 'PUT' : 'POST';
-    
-    // Add _method for PUT request
-    if (isEdit) {
-      formData.append('_method', 'PUT');
+    // Close modal and reset form
+    if (form) {
+      form.reset();
+      delete form.currentEditingEmployeeId;
+      delete form.currentEditingRow;
     }
     
-    console.log('Sending request to:', url);
-    console.log('Method:', method);
-    console.log('CSRF Token:', csrfToken);
-
-    fetch(url, {
-      method: method,
-      headers: {
-        'X-CSRF-TOKEN': csrfToken,
-        'Accept': 'application/json'
-      },
-      body: formData
-    })
-    .then(response => {
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-      if (!response.ok) {
-        return response.json().then(err => {
-          console.error('Error response:', err);
-          return Promise.reject(err);
-        });
-      }
-      return response.json();
-    })
-    .then(data => {
-      console.log('Success response:', data);
-      if (data.success) {
-        const employee = data.employee;
-        
-        // Get image source
-        let imgSrc = 'https://randomuser.me/api/portraits/men/' + (Math.floor(Math.random() * 30) + 20) + '.jpg';
-        if (employee.profile_pic) {
-          imgSrc = '/' + employee.profile_pic;
-        } else if (form.elements['pic'] && form.elements['pic'].files && form.elements['pic'].files[0]) {
-          const reader = new FileReader();
-          reader.onload = function(evt) {
-            imgSrc = evt.target.result;
-            if (isEdit) {
-              // Update existing row
-              const row = form.currentEditingRow;
-              const imgEl = row.querySelector('img');
-              if (imgEl) imgEl.src = imgSrc;
-              row.querySelectorAll('.fw-bold')[0].innerText = employee.name;
-              row.querySelector('h6').innerText = employee.company_role || '--';
-              row.querySelectorAll('td')[2].innerHTML = `<div class='fw-bold'>${employee.phone || '-'} </div><small class='text-muted'>${employee.email}</small>`;
-              row.querySelectorAll('td')[4].innerText = employee.department || '--';
-              row.querySelectorAll('td')[5].innerText = employee.role_title || '--';
-              row.querySelectorAll('td')[6].innerText = employee.shifting_time || '--';
-              row.setAttribute('data-employee-id', employee.id);
-              // Update button data attributes
-              const editBtn = row.querySelector('.employee-edit');
-              const deleteBtn = row.querySelector('.employee-delete');
-              if (editBtn) editBtn.setAttribute('data-employee-id', employee.id);
-              if (deleteBtn) deleteBtn.setAttribute('data-employee-id', employee.id);
-            } else {
-              // Add new row
-              addRowToTable(employee, imgSrc);
-            }
-          };
-          reader.readAsDataURL(form.elements['pic'].files[0]);
-        } else {
-          if (isEdit) {
-            // Update existing row
-            const row = form.currentEditingRow;
-            row.querySelectorAll('.fw-bold')[0].innerText = employee.name;
-            row.querySelector('h6').innerText = employee.company_role || '--';
-            row.querySelectorAll('td')[2].innerHTML = `<div class='fw-bold'>${employee.phone || '-'} </div><small class='text-muted'>${employee.email}</small>`;
-            row.querySelectorAll('td')[4].innerText = employee.department || '--';
-            row.querySelectorAll('td')[5].innerText = employee.role_title || '--';
-            row.querySelectorAll('td')[6].innerText = employee.shifting_time || '--';
-            row.setAttribute('data-employee-id', employee.id);
-            const editBtn = row.querySelector('.employee-edit');
-            const deleteBtn = row.querySelector('.employee-delete');
-            if (editBtn) editBtn.setAttribute('data-employee-id', employee.id);
-            if (deleteBtn) deleteBtn.setAttribute('data-employee-id', employee.id);
-          } else {
-            addRowToTable(employee, imgSrc);
-          }
-        }
-        
-        // Close modal and reset form
-        form.reset();
-        delete form.currentEditingEmployeeId;
-        delete form.currentEditingRow;
-        
-        var modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
-        if (modal) modal.hide();
-        
-        alert(isEdit ? 'Employee updated successfully!' : 'Employee registered successfully!');
-      } else {
-        alert('Error: ' + (data.message || 'Unknown error'));
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      let errorMessage = 'Error saving employee. Please try again.';
-      if (error.message) {
-        errorMessage = error.message;
-      } else if (error.errors) {
-        // Validation errors
-        const errors = Object.values(error.errors).flat().join('\n');
-        errorMessage = 'Validation Error:\n' + errors;
-      } else if (typeof error === 'string') {
-        errorMessage = error;
-      }
-      alert(errorMessage);
-    })
-    .finally(() => {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = originalBtnText;
-    });
-  });
+    const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
+    if (modal) {
+      modal.hide();
+      console.log('Modal closed');
+    }
+    
+    const successMsg = isEdit ? 'Employee updated successfully!' : 'Employee registered successfully!';
+    alert(successMsg);
+    console.log('=== FORM SUBMISSION COMPLETE ===');
+    
+    // Reload page after 1 second to show fresh data from database
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  }
 
   // SIMPLE: Jab department create ho, to button add karo
   document.addEventListener('DOMContentLoaded', function() {

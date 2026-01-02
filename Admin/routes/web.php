@@ -32,3 +32,13 @@ Route::get('/test-db', function() {
         ]);
     }
 });
+
+// Test route to verify form submission
+Route::post('/test-employee', function(\Illuminate\Http\Request $request) {
+    \Log::info('Test Employee Route Hit:', $request->all());
+    return response()->json([
+        'success' => true,
+        'message' => 'Test route working!',
+        'data' => $request->all()
+    ]);
+});
