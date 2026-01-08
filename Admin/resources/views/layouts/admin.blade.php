@@ -9,21 +9,237 @@
     <!-- Slick Slider CSS -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
     <style>
-@import url('https://fonts.googleapis.com/css?family=Inter:wght@400;500;600;700&display=swap');
-html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sidebar-label, .dashboard-main, h1, h2, h3, h4, h5, h6, span, td, th, .table, .dropdown-menu {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', Arial, sans-serif !important;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+/* Global Font Family */
+html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sidebar-label, .dashboard-main, h1, h2, h3, h4, h5, h6, span, td, th, .table, .dropdown-menu, p, div, label, a {
+  font-family: 'Poppins', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', Arial, sans-serif !important;
 }
-        body { background: #f7faff; }
+
+/* Heading Styles - Maximum 22px */
+h1, h2, .h1, .h2 {
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+h3, h4, h5, h6, .h3, .h4, .h5, .h6 {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+/* Common Data Text - Approximately 14px */
+body, p, span, td, th, .table, label, .form-label, .form-control, .btn, input, select, textarea, div {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+/* Modern Design Enhancements */
+* {
+  box-sizing: border-box;
+}
+
+/* Clean Card Styles */
+.card, .stat-card, .summary-card, .attendance-card {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.card:hover, .stat-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  transform: translateY(-2px);
+}
+
+/* Modern Button Styles */
+.btn {
+  border-radius: 8px !important;
+  padding: 8px 20px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  border: none !important;
+}
+
+.btn-primary, .btn-purple {
+  background: linear-gradient(135deg, #7d3bc5 0%, #6941b0 100%) !important;
+  box-shadow: 0 4px 12px rgba(125, 59, 197, 0.3) !important;
+}
+
+.btn-primary:hover, .btn-purple:hover {
+  background: linear-gradient(135deg, #6941b0 0%, #5a3599 100%) !important;
+  box-shadow: 0 6px 16px rgba(125, 59, 197, 0.4) !important;
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #46be7b 0%, #3aa568 100%) !important;
+  box-shadow: 0 4px 12px rgba(70, 190, 123, 0.3) !important;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #3aa568 0%, #2e8f54 100%) !important;
+  box-shadow: 0 6px 16px rgba(70, 190, 123, 0.4) !important;
+  transform: translateY(-1px);
+}
+
+/* Form Input Styles */
+.form-control, .form-select {
+  border-radius: 8px !important;
+  border: 1.5px solid #e6e2f2 !important;
+  padding: 10px 14px !important;
+  transition: all 0.2s ease !important;
+  background: #fff !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #865fff !important;
+  box-shadow: 0 0 0 3px rgba(134, 95, 255, 0.1) !important;
+  outline: none !important;
+}
+
+/* Table Styles */
+.table {
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+
+.table thead th {
+  background: linear-gradient(135deg, #f6f5fd 0%, #f1ecfc 100%) !important;
+  border: none !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  font-size: 12px !important;
+  letter-spacing: 0.5px !important;
+  color: #627b96 !important;
+  padding: 16px 14px !important;
+}
+
+.table tbody tr {
+  transition: all 0.2s ease !important;
+  border-bottom: 1px solid #f3f1fa !important;
+}
+
+.table tbody tr:hover {
+  background: #f8f6fc !important;
+  transform: scale(1.01);
+}
+
+/* Badge Styles */
+.badge {
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+}
+
+/* Sidebar Link Hover */
+.sidebar-link {
+  transition: all 0.2s ease !important;
+}
+
+.sidebar-link:hover {
+  transform: translateX(3px);
+}
+
+/* Modal/Panel Styles */
+.modal-content, .report-sidebar-panel, .emp-sidebar-panel {
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Smooth Transitions */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+/* Ensure form inputs are editable */
+input, textarea, select {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  cursor: text !important;
+  outline: none !important;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="file"]:hover,
+textarea:hover {
+  cursor: text !important;
+}
+
+form {
+  pointer-events: auto !important;
+}
+
+/* Clean Spacing */
+.container, .container-fluid {
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+
+/* Modern Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #865fff 0%, #7d3bc5 100%);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #7d3bc5 0%, #6941b0 100%);
+}
+
+/* Sidebar specific */
+.sidebar-label {
+  font-size: 12px !important;
+}
+
+/* Table specific */
+.table th, .table td {
+  font-size: 14px !important;
+}
+
+/* Form elements */
+.form-control, .form-select, .form-label {
+  font-size: 14px !important;
+}
+
+/* Buttons */
+.btn {
+  font-size: 14px !important;
+}
+        body { 
+          background: linear-gradient(135deg, #f7faff 0%, #f0f4ff 100%) !important;
+          min-height: 100vh;
+        }
         .custom-sidebar {
             min-height: 100vh;
-            background: #fff;
-            box-shadow: 0 2px 16px #bbaef910, 0 1px 0 #f9f7ff;
+            background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+            box-shadow: 4px 0 20px rgba(125, 59, 197, 0.08), 2px 0 8px rgba(125, 59, 197, 0.04);
             width: 74px;
             display: flex;
             flex-direction: column;
             align-items: center;
             margin-right: 15px;
-            border-right: 2px dotted #e2e3f6;
+            border-right: 1px solid rgba(134, 95, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 100;
         }
         .sidebar-logo {
             margin: 16px 0 14px;
@@ -57,9 +273,10 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
             border: none;
         }
         .sidebar-link.active, .sidebar-link:hover {
-            background: #f1ecfc;
+            background: linear-gradient(135deg, #f1ecfc 0%, #ede7ff 100%);
             color: #865fff !important;
-            box-shadow: 0 2px 8px #bbaef920;
+            box-shadow: 0 4px 12px rgba(134, 95, 255, 0.15), 0 2px 4px rgba(134, 95, 255, 0.1);
+            transform: translateX(2px);
         }
         .sidebar-icon {
             display: block;
@@ -79,16 +296,21 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
             margin-right: 0 !important;
             max-width: initial !important;
             width: 100%;
+            position: relative;
+            z-index: 1;
         }
         @media (max-width: 900px) {
             .dashboard-main { padding-left: 7px !important; padding-right: 7px !important; }
         }
         .top-navbar {
-  background: #fff;
-  border-bottom: 1.3px solid #f3f1fa;
-  border-radius: 0 0 18px 18px;
-  box-shadow: 0 2px 13px #ececff16;
+  background: linear-gradient(135deg, #ffffff 0%, #fafbff 100%);
+  border-bottom: 1px solid rgba(134, 95, 255, 0.1);
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 4px 20px rgba(125, 59, 197, 0.08), 0 2px 8px rgba(125, 59, 197, 0.04);
   min-height: 50px;
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 10;
 }
 .nav-search-icon svg { opacity: 0.66; }
 .nav-flag img {
@@ -126,7 +348,7 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
     background: #fff;
     box-shadow: 2px 0 28px #ab97e44b;
     border-radius: 0 20px 20px 0;
-    z-index: 1029;
+    z-index: 1050 !important;
     transform: translateX(-105%);
     opacity: 0;
     pointer-events: none;
@@ -162,7 +384,7 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
 }
 .emp-sidebar-overlay {
     position: fixed;
-    z-index: 1005;
+    z-index: 1049 !important;
     left: 0; top: 0; width: 100vw; height: 100vh;
     background: rgba(80,54,125,0.13);
     transition: opacity 0.2s;
@@ -207,14 +429,16 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
     height: 100%;
     width: 265px;
     max-width: 88vw;
-    background: #fff;
-    box-shadow: 2px 0 28px #ab97e44b;
-    border-radius: 0 20px 20px 0;
-    z-index: 1030;
+    background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+    box-shadow: 8px 0 32px rgba(125, 59, 197, 0.15), 4px 0 16px rgba(125, 59, 197, 0.08);
+    border-radius: 0 24px 24px 0;
+    z-index: 1060 !important;
     transform: translateX(-105%);
     opacity: 0;
     pointer-events: none;
-    transition: transform 0.22s cubic-bezier(.57,.77,.93,.67), opacity 0.18s;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s;
+    border-right: 1px solid rgba(134, 95, 255, 0.1);
+    backdrop-filter: blur(10px);
 }
 .report-sidebar-panel.open {
     transform: translateX(0);
@@ -230,27 +454,32 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
   overflow-y: auto;
 }
 .report-item {
-  border-radius: 7px;
-  background: #f7f5fa;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f7f5fa 0%, #f3f1fa 100%);
   cursor: pointer;
-  padding: 10px 8px 10px 10px;
-  font-size: 15px;
+  padding: 12px 10px 12px 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #7b7999;
-  transition: background 0.13s,color 0.13s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
+  border: 1px solid transparent;
+  margin-bottom: 8px;
 }
 .report-item.active, .report-item:hover {
-  background: #ece7fa;
+  background: linear-gradient(135deg, #ece7fa 0%, #e4dcfb 100%);
   color: #7b3bc5;
+  box-shadow: 0 4px 12px rgba(125, 59, 197, 0.15), 0 2px 4px rgba(125, 59, 197, 0.1);
+  transform: translateX(4px);
+  border-color: rgba(134, 95, 255, 0.2);
 }
 .report-item-icon {
   margin-right: 8px;
 }
 .all-reports-overlay {
     position: fixed;
-    left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1175;
+    left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1075 !important;
     background: rgba(80,54,125,0.15);
     transition: opacity 0.22s;
     opacity:0; pointer-events:none;
@@ -259,7 +488,7 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
 .all-reports-sheet {
     position: fixed;
     left: 85px;
-    top: 0; height:100vh; z-index: 1180;
+    top: 0; height:100vh; z-index: 1080 !important;
     background: #fff;
     box-shadow: 2px 0 28px #af9bef26,0 8px 18px #c5abf52a;
     border-radius: 0 22px 22px 0;
@@ -400,6 +629,11 @@ html, body, input, button, select, textarea, .btn, .form-control, .fw-bold, .sid
     <span>Leave Application</span>
     <span class="badge bg-light text-secondary ms-auto" style="font-size:12px;font-weight:500;">New</span>
   </div>
+  <div class="report-item d-flex align-items-center mb-2 leave-approval-request" style="cursor:pointer;">
+    <span class="report-item-icon" style="font-size:1.28rem;color:#865fff; margin-right:8px;">✅</span>
+    <span>Approval</span>
+    <span class="badge bg-danger text-white ms-auto" style="font-size:12px;font-weight:500;">2</span>
+  </div>
   <div class="report-item d-flex align-items-center mb-2">
     <span class="report-item-icon" style="font-size:1.28rem;color:#5d60c9; margin-right:8px;">🏡</span>
     <span>WFH Request</span>
@@ -436,16 +670,16 @@ function openLoanAdvancePanel() {
   // Overlay
   let overlay = document.createElement('div');
   overlay.id = 'loanAdvPanelWrapper';
-  overlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1400;background:rgba(80,54,125,0.13);transition:opacity 0.2s;display:block;';
+  overlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1090 !important;background:rgba(80,54,125,0.13);transition:opacity 0.2s;display:block;';
 
   // Sheet
   let sheet = document.createElement('div');
-  sheet.style = 'position:fixed;left:74px;top:0;height:100vh;z-index:1410;background:#fff;box-shadow:2px 0 28px #af9bef26,0 8px 18px #c5abf52a;border-radius:0 22px 22px 0;min-width:825px;max-width:1060px;width:61vw;padding:38px 38px 28px 38px;overflow-y:auto;transition:transform 0.27s cubic-bezier(.57,.77,.93,.67),opacity 0.23s;opacity:1;';
+  sheet.style = 'position:fixed;left:74px;top:0;height:100vh;z-index:1100 !important;background:#fff;box-shadow:2px 0 28px #af9bef26,0 8px 18px #c5abf52a;border-radius:0 22px 22px 0;min-width:825px;max-width:1060px;width:61vw;padding:38px 38px 28px 38px;overflow-y:auto;transition:transform 0.27s cubic-bezier(.57,.77,.93,.67),opacity 0.23s;opacity:1;';
   sheet.innerHTML = `
   <div class='d-flex justify-content-between align-items-center' style='margin-bottom:0.8rem;'>
     <div>
-      <h2 class='mb-0 fw-bold' style='font-size:2rem;color:#50516c;'>Loan & Advance Request</h2>
-      <div class='text-muted mb-2' style='font-size:1.01rem;'>Manage loan and advance requests from one place.</div>
+      <h2 class='mb-0 fw-bold' style='font-size:22px;color:#50516c;'>Loan & Advance Request</h2>
+      <div class='text-muted mb-2' style='font-size:14px;'>Manage loan and advance requests from one place.</div>
     </div>
     <button id='loanAdvCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff;'>&times;</button>
   </div>
@@ -484,7 +718,7 @@ function openLoanAdvancePanel() {
     formBox.classList.add('loan-adv-inter-font');
     formBox.innerHTML = `
       <div class='d-flex justify-content-between align-items-center mb-4'>
-        <h2 class='mb-0 fw-bold' style='font-size:2rem;color:#50516c;'>Loan & Advances Request <span style='font-weight:500;font-size:1.3rem;color:#b7b7b7;'>Create</span></h2>
+        <h2 class='mb-0 fw-bold' style='font-size:22px;color:#50516c;'>Loan & Advances Request <span style='font-weight:500;font-size:16px;color:#b7b7b7;'>Create</span></h2>
         <button id='loanAdvFormCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff; position:absolute;top:16px;right:22px;'>&times;</button>
       </div>
       <form id='loanAdvForm'>
@@ -573,7 +807,7 @@ function openLoanAdvancePanel() {
                 <span class="report-item-icon" style="font-size:1.28rem;color:#b39be7; margin-right:8px;">📄</span>
                 <span>All Reports</span>
               </div>
-              <div class="report-item d-flex align-items-center mb-2">
+              <div class="report-item d-flex align-items-center mb-2 generate-reports-item" style="cursor:pointer;">
                 <span class="report-item-icon" style="font-size:1.28rem; color:#b8b7cc; margin-right:8px;">🗂️</span>
                 <span>Generate Reports</span>
                 <span style="margin-left:auto; color:#bbb;">›</span>
@@ -585,8 +819,8 @@ function openLoanAdvancePanel() {
         <div id="allReportsSheet" class="all-reports-sheet">
           <div class="d-flex justify-content-between align-items-center report-sheet-header">
             <div>
-              <h2 class="mb-0" style="font-weight:700;font-size:2rem;">All Reports</h2>
-              <div class="text-muted" style="font-size:1.01rem;">Manage reports from one place</div>
+              <h2 class="mb-0" style="font-weight:700;font-size:22px;">All Reports</h2>
+              <div class="text-muted" style="font-size:14px;">Manage reports from one place</div>
             </div>
             <div class="d-flex align-items-center gap-3">
               <button class="btn btn-purple px-3 py-2" style="background:#7d3bc5;color:#fff;font-weight:600;font-size:12px;min-width:108px;"><span style="font-size:1.1rem;margin-right:5px;">+</span> Create Report</button>
@@ -722,6 +956,246 @@ if(allReportsBtn && allReportsSheet && allReportsOverlay) {
   const allReportCloseBtn = allReportsSheet.querySelector('button');
   if(allReportCloseBtn) allReportCloseBtn.onclick = () => { allReportsSheet.classList.remove('open'); allReportsOverlay.classList.remove('open','show'); setTimeout(()=>{allReportsOverlay.style.display='none';},260); };
 }
+// Generate Reports Form Handler
+document.body.addEventListener('click', function(e) {
+  let target = e.target;
+  if(target.classList.contains('generate-reports-item') || target.closest('.generate-reports-item')) {
+    openReportGeneratorForm();
+  }
+});
+function openReportGeneratorForm() {
+  // Remove old overlay if exists
+  let old = document.getElementById('reportGeneratorFormOverlay');
+  if(old) old.remove();
+  
+  // Overlay
+  let overlay = document.createElement('div');
+  overlay.id = 'reportGeneratorFormOverlay';
+  overlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1200 !important;background:rgba(80,54,125,0.13);display:flex;align-items:center;justify-content:center;';
+  
+  // Form Box
+  let formBox = document.createElement('div');
+  formBox.style = "background:#fff;width:1000px;max-width:98vw;padding:38px 40px 32px 40px;border-radius:18px;box-shadow:0 8px 50px #a289e326,0 4px 16px #bfb0ee14;position:relative;max-height:90vh;overflow-y:auto;";
+  formBox.classList.add('report-generator-inter-font');
+  
+  formBox.innerHTML = `
+    <div class='d-flex justify-content-between align-items-center mb-4'>
+      <h2 class='mb-0 fw-bold' style='font-size:22px;color:#50516c;'>Report Generator <span style='font-weight:500;font-size:16px;color:#b7b7b7;'>Create</span></h2>
+      <button id='reportGeneratorFormCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff; position:absolute;top:16px;right:22px;'>&times;</button>
+    </div>
+    <form id='reportGeneratorForm'>
+      <div class='row g-3'>
+        <!-- Report Type -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Report Type <span style='color:#f36a6a;'>*</span></label>
+          <select class='form-select' name='reportType' required>
+            <option value=''>Select Report Type</option>
+            <option value='attendance'>Attendance Report</option>
+            <option value='payroll'>Payroll Report</option>
+            <option value='employee'>Employee Report</option>
+            <option value='leave'>Leave Report</option>
+            <option value='performance'>Performance Report</option>
+            <option value='custom'>Custom Report</option>
+          </select>
+        </div>
+        
+        <!-- Report Format -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Report Format <span style='color:#f36a6a;'>*</span></label>
+          <select class='form-select' name='reportFormat' required>
+            <option value=''>Select Format</option>
+            <option value='pdf'>PDF</option>
+            <option value='excel'>Excel (XLSX)</option>
+            <option value='csv'>CSV</option>
+            <option value='html'>HTML</option>
+          </select>
+        </div>
+        
+        <!-- Date Range -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Start Date <span style='color:#f36a6a;'>*</span></label>
+          <input type='date' class='form-control' name='startDate' required>
+        </div>
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>End Date <span style='color:#f36a6a;'>*</span></label>
+          <input type='date' class='form-control' name='endDate' required>
+        </div>
+        
+        <!-- Department Filter -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Department</label>
+          <select class='form-select' name='department'>
+            <option value=''>All Departments</option>
+            <option value='development'>Development</option>
+            <option value='seo'>SEO</option>
+            <option value='web-development'>Web Development</option>
+            <option value='video-editing'>Video Editing</option>
+            <option value='hr'>HR</option>
+          </select>
+        </div>
+        
+        <!-- Employee Filter -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Employee</label>
+          <select class='form-select' name='employee'>
+            <option value=''>All Employees</option>
+            <option value='1'>Muhammad Hasaan</option>
+            <option value='2'>Abaid ur Rehman</option>
+            <option value='3'>Rizwan Haider</option>
+            <option value='4'>Yusra Karim</option>
+          </select>
+        </div>
+        
+        <!-- Include Fields -->
+        <div class='col-12'>
+          <label class='form-label fw-semibold'>Include Fields</label>
+          <div class='row g-2'>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='name' id='fieldName' checked>
+                <label class='form-check-label' for='fieldName'>Name</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='email' id='fieldEmail' checked>
+                <label class='form-check-label' for='fieldEmail'>Email</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='department' id='fieldDept' checked>
+                <label class='form-check-label' for='fieldDept'>Department</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='date' id='fieldDate' checked>
+                <label class='form-check-label' for='fieldDate'>Date</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='status' id='fieldStatus'>
+                <label class='form-check-label' for='fieldStatus'>Status</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='phone' id='fieldPhone'>
+                <label class='form-check-label' for='fieldPhone'>Phone</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='role' id='fieldRole'>
+                <label class='form-check-label' for='fieldRole'>Role</label>
+              </div>
+            </div>
+            <div class='col-md-3'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='fields[]' value='salary' id='fieldSalary'>
+                <label class='form-check-label' for='fieldSalary'>Salary</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Sorting -->
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Sort By</label>
+          <select class='form-select' name='sortBy'>
+            <option value='date'>Date</option>
+            <option value='name'>Name</option>
+            <option value='department'>Department</option>
+            <option value='status'>Status</option>
+          </select>
+        </div>
+        <div class='col-12 col-md-6'>
+          <label class='form-label fw-semibold'>Sort Order</label>
+          <select class='form-select' name='sortOrder'>
+            <option value='asc'>Ascending</option>
+            <option value='desc'>Descending</option>
+          </select>
+        </div>
+        
+        <!-- Additional Options -->
+        <div class='col-12'>
+          <label class='form-label fw-semibold'>Additional Options</label>
+          <div class='row g-2'>
+            <div class='col-md-4'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='options[]' value='summary' id='optSummary'>
+                <label class='form-check-label' for='optSummary'>Include Summary</label>
+              </div>
+            </div>
+            <div class='col-md-4'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='options[]' value='charts' id='optCharts'>
+                <label class='form-check-label' for='optCharts'>Include Charts</label>
+              </div>
+            </div>
+            <div class='col-md-4'>
+              <div class='form-check'>
+                <input class='form-check-input' type='checkbox' name='options[]' value='logo' id='optLogo' checked>
+                <label class='form-check-label' for='optLogo'>Include Company Logo</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Report Name -->
+        <div class='col-12'>
+          <label class='form-label fw-semibold'>Report Name</label>
+          <input type='text' class='form-control' name='reportName' placeholder='Enter custom report name (optional)'>
+        </div>
+        
+        <!-- Description -->
+        <div class='col-12'>
+          <label class='form-label fw-semibold'>Description</label>
+          <textarea class='form-control' name='description' rows='2' placeholder='Add any notes or description for this report'></textarea>
+        </div>
+      </div>
+      <div class='d-flex justify-content-end gap-3 mt-4'>
+        <button type='button' class='btn btn-danger px-3' id='reportGeneratorFormCancelBtn' style='font-weight:600;font-size:1.06rem;padding:7px 28px;'>✖ Cancel</button>
+        <button type='button' class='btn btn-secondary px-3' id='reportGeneratorFormPreviewBtn' style='font-weight:600;font-size:1.06rem;padding:7px 28px;'>👁️ Preview</button>
+        <button type='submit' class='btn btn-success px-4' style='font-weight:600;font-size:1.06rem;padding:7px 39px;'>✔ Generate Report</button>
+      </div>
+    </form>
+  `;
+  
+  overlay.appendChild(formBox);
+  document.body.appendChild(overlay);
+  
+  // Close logic
+  function closeForm() { overlay.remove(); }
+  overlay.onclick = (e) => { if(e.target===overlay) closeForm(); };
+  formBox.querySelector('#reportGeneratorFormCloseBtn').onclick = closeForm;
+  formBox.querySelector('#reportGeneratorFormCancelBtn').onclick = closeForm;
+  
+  // Preview button
+  formBox.querySelector('#reportGeneratorFormPreviewBtn').onclick = function() {
+    alert('Preview functionality will be implemented here');
+  };
+  
+  // Form submit
+  formBox.querySelector('#reportGeneratorForm').onsubmit = function(ev) {
+    ev.preventDefault();
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    console.log('Report Generation Data:', data);
+    alert('Report generation request submitted! (This is a demo - backend integration needed)');
+    closeForm();
+  };
+  
+  // ESC key to close
+  document.addEventListener('keydown', function escHandler(ev) {
+    if(ev.key==='Escape') {
+      closeForm();
+      document.removeEventListener('keydown', escHandler);
+    }
+  });
+}
 // Payroll sidebar toggle - id only, no querySelector:
 const payrollBtn = document.getElementById('openPayrollSidebar');
 const payrollPanel = document.getElementById('payrollSidebar');
@@ -755,9 +1229,9 @@ if(searchIconBtn && modalOverlay){
   searchIconBtn.onclick = function(){
     if(modalOverlay.childElementCount===0) {
       modalOverlay.innerHTML = `
-        <div id='searchNavModalBox' style='position:fixed;top:25px;left:0;right:0;z-index:3000;margin:0 auto;width:720px;max-width:96vw;height:400px;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 8px 40px #7266b826,0 2px 4px #cdc6fd14;font-family:Inter,sans-serif;font-size:15px;'>
+        <div id='searchNavModalBox' style='position:fixed;top:25px;left:0;right:0;z-index:1300 !important;margin:0 auto;width:720px;max-width:96vw;height:400px;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 8px 40px #7266b826,0 2px 4px #cdc6fd14;font-family:Inter,sans-serif;font-size:15px;'>
           <div style='background:#873fff0b;padding:17px 19px 11px 18px;display:flex;align-items:center;justify-content:space-between;'>
-            <div style="color:#863cff;font-weight:700;font-size:1.26rem; letter-spacing:.01em;display:flex;align-items:center;gap:11px;">
+            <div style="color:#863cff;font-weight:700;font-size:18px; letter-spacing:.01em;display:flex;align-items:center;gap:11px;">
               <span style='display:inline-flex;align-items:center;'><svg width="26" height="26" style="margin-right:6px;" fill="none" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#865fff"/><rect x="7.5" y="8.25" width="8.75" height="8.75" rx="2.25" fill="#fff2"/><path d="M9 12h6m-3-3v6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               Navigation
             </div>
@@ -788,7 +1262,7 @@ if(searchIconBtn && modalOverlay){
     modalOverlay.style.width = '100vw';
     modalOverlay.style.height = '100vh';
     modalOverlay.style.background = 'rgba(64,48,112,0.10)';
-    modalOverlay.style.zIndex = 2999;
+    modalOverlay.style.zIndex = '1299';
     modalOverlay.onclick = function(e) {
       // Only close when clicking on overlay, NOT modal
       if (e.target === modalOverlay) { modalOverlay.style.display = 'none'; }
@@ -925,6 +1399,9 @@ document.addEventListener('DOMContentLoaded', function() {
             var myModal = new bootstrap.Modal(document.getElementById('leaveApplicationModal'));
             myModal.show();
         }
+        if(target.classList.contains('leave-approval-request') || target.closest('.leave-approval-request')) {
+            openLeavesApprovalPanel();
+        }
     });
     // Leave application form SUBMIT
     var leaveApplicationForm = document.getElementById('leaveApplicationForm');
@@ -937,6 +1414,216 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
 });
+
+// Leaves Approval Panel Function
+function openLeavesApprovalPanel() {
+  // Remove old overlay if exists
+  let old = document.getElementById('leavesApprovalPanelWrapper');
+  if(old) old.remove();
+  
+  // Overlay
+  let overlay = document.createElement('div');
+  overlay.id = 'leavesApprovalPanelWrapper';
+  overlay.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1090 !important;background:rgba(80,54,125,0.13);transition:opacity 0.2s;display:block;';
+
+  // Sheet
+  let sheet = document.createElement('div');
+  sheet.style = 'position:fixed;left:74px;top:0;height:100vh;z-index:1100 !important;background:#fff;box-shadow:2px 0 28px #af9bef26,0 8px 18px #c5abf52a;border-radius:0 22px 22px 0;min-width:1200px;max-width:95vw;width:85vw;padding:38px 38px 28px 38px;overflow-y:auto;transition:transform 0.27s cubic-bezier(.57,.77,.93,.67),opacity 0.23s;opacity:1;';
+  
+  sheet.innerHTML = `
+  <div class='d-flex justify-content-between align-items-center' style='margin-bottom:1.2rem;'>
+    <div>
+      <h2 class='mb-0 fw-bold' style='font-size:22px;color:#50516c;'>Leaves approval</h2>
+      <div class='text-muted mb-2' style='font-size:14px;'>Manage leaves from one place.</div>
+    </div>
+    <button id='leavesApprovalCloseBtn' class='btn btn-link p-0 ms-2' style='font-size:2rem;color:#865fff;'>&times;</button>
+  </div>
+  
+  <!-- Filter Tabs -->
+  <div class='d-flex align-items-center gap-3 mb-4' style='border-bottom:1.5px solid #f3f1fa;padding-bottom:12px;'>
+    <button class='btn btn-light btn-tab-active' data-tab='requested' style='background:#edeaff;color:#7d3bc5;font-weight:600;border-radius:18px;padding:8px 20px;border:1.3px solid #cebbf6;'>
+      Requested <span class='badge bg-danger text-white ms-2' style='font-size:11px;padding:2px 6px;'>2</span>
+    </button>
+    <button class='btn btn-light' data-tab='cancellations' style='background:#fff;color:#75819a;font-weight:600;border-radius:18px;padding:8px 20px;border:1px solid #e6e2f2;'>
+      Cancellations
+    </button>
+    <button class='btn btn-light' data-tab='delegates' style='background:#fff;color:#75819a;font-weight:600;border-radius:18px;padding:8px 20px;border:1px solid #e6e2f2;'>
+      Delegates
+    </button>
+  </div>
+  
+  <!-- Status Filters -->
+  <div class='d-flex align-items-center gap-3 flex-wrap mb-4'>
+    <button class='btn btn-light btn-status-active' data-status='all' style='background:#edeaff;color:#7d3bc5;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;border:1.3px solid #cebbf6;'>37</button>
+    <span class='me-2' style='font-weight:600;color:#7d3bc5;'>All</span>
+    <button class='btn btn-light' data-status='pending' style='background:#fff1d8;color:#e0af10;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;'>4</button>
+    <span class='me-2' style='font-weight:600;color:#e0af10;'>Pending</span>
+    <button class='btn btn-light' data-status='completed' style='background:#ecf9ef;color:#46be7b;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;'>26</button>
+    <span class='me-2' style='font-weight:600;color:#46be7b;'>Completed</span>
+    <button class='btn btn-light' data-status='rejected' style='background:#fde9e9;color:#f36a6a;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;'>7</button>
+    <span class='me-2' style='font-weight:600;color:#f36a6a;'>Rejected</span>
+    <button class='btn btn-light' data-status='canceling' style='background:#fffada;color:#dabf33;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;'>0</button>
+    <span class='me-2' style='font-weight:600;color:#dabf33;'>Canceling</span>
+    <button class='btn btn-light' data-status='cancelled' style='background:#ffe7e7;color:#e6857b;font-weight:600;border-radius:18px;min-width:38px;padding:6px 14px;'>0</button>
+    <span class='me-2' style='font-weight:600;color:#e6857b;'>Cancelled</span>
+  </div>
+  
+  <!-- Table -->
+  <div class='table-responsive' style='border-radius:11px;overflow:hidden;border:1.3px solid #eceaff;'>
+    <table class='table mb-0' style='font-size:14.5px;'>
+      <thead style='background:#f6f5fd;'>
+        <tr>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Code <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Employee <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Department <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Leave Type <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Count <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Dates <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Approving Authority <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Next Requestee <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'>
+            Status <span style='cursor:pointer;'>⇅</span>
+          </th>
+          <th style='padding:14px 12px;font-weight:600;color:#627b96;border-bottom:1.4px solid #e6e2f2;'></th>
+        </tr>
+      </thead>
+      <tbody id='leavesApprovalTableBody' style='background:#fafbff;'>
+        <!-- Sample Data -->
+        <tr style='border-bottom:1px solid #eceaff;'>
+          <td style='padding:12px;'>RQ-LEV-00522</td>
+          <td style='padding:12px;'>
+            <div class='d-flex align-items-center gap-2'>
+              <img src='https://i.pravatar.cc/40?img=1' style='width:32px;height:32px;border-radius:50%;object-fit:cover;' alt=''>
+              <span>Muhammad Hasaan</span>
+            </div>
+          </td>
+          <td style='padding:12px;'>SEO</td>
+          <td style='padding:12px;'>Sick/Emergency leave</td>
+          <td style='padding:12px;'>1</td>
+          <td style='padding:12px;'>Dec 11</td>
+          <td style='padding:12px;'>Employee</td>
+          <td style='padding:12px;'>
+            <div class='d-flex align-items-center gap-2'>
+              <img src='https://i.pravatar.cc/40?img=2' style='width:24px;height:24px;border-radius:50%;object-fit:cover;' alt=''>
+              <span>HR Official</span>
+            </div>
+          </td>
+          <td style='padding:12px;'>
+            <span class='badge' style='background:#eef9fc;color:#20b5e0;border:1px solid #b3e5fc;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;'>Approved by Manager</span>
+          </td>
+          <td style='padding:12px;'>
+            <button class='btn btn-link p-0' style='color:#75819a;font-size:1.2rem;'>⋮</button>
+          </td>
+        </tr>
+        <tr style='border-bottom:1px solid #eceaff;'>
+          <td style='padding:12px;'>RQ-LEV-00518</td>
+          <td style='padding:12px;'>
+            <div class='d-flex align-items-center gap-2'>
+              <div style='width:32px;height:32px;border-radius:50%;background:#5a6ad6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;'>AU</div>
+              <span>Abaid ur Rehman</span>
+            </div>
+          </td>
+          <td style='padding:12px;'>Web Development</td>
+          <td style='padding:12px;'>Casual Leaves</td>
+          <td style='padding:12px;'>0.5</td>
+          <td style='padding:12px;'>Dec 11</td>
+          <td style='padding:12px;'>Line Manager</td>
+          <td style='padding:12px;'>
+            <div class='d-flex align-items-center gap-2'>
+              <img src='https://i.pravatar.cc/40?img=3' style='width:24px;height:24px;border-radius:50%;object-fit:cover;' alt=''>
+              <span>Rizwan Haider Haider</span>
+            </div>
+          </td>
+          <td style='padding:12px;'>
+            <span class='badge' style='background:#fff6e7;color:#f79a25;border:1px solid #f7e3c0;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;'>Pending</span>
+          </td>
+          <td style='padding:12px;'>
+            <button class='btn btn-link p-0' style='color:#75819a;font-size:1.2rem;'>⋮</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  <div class='d-flex justify-content-between align-items-center mt-3'>
+    <div class='d-flex align-items-center gap-2'>
+      <span style='color:#75819a;font-size:14px;'>Show</span>
+      <select class='form-select form-select-sm' style='width:auto;padding:4px 30px 4px 8px;border-radius:6px;'>
+        <option>20</option>
+        <option>50</option>
+        <option>100</option>
+      </select>
+      <span style='color:#75819a;font-size:14px;'>entries</span>
+    </div>
+    <button class='btn btn-link p-0' style='color:#865fff;font-size:1.2rem;'>🔄</button>
+  </div>
+  `;
+  
+  overlay.appendChild(sheet);
+  document.body.appendChild(overlay);
+  
+  // Close handlers
+  overlay.onclick = function(e) { 
+    if(e.target === overlay || e.target.id==='leavesApprovalCloseBtn') {
+      overlay.remove(); 
+    }
+  };
+  
+  window.addEventListener('keydown', closeLeavesApprovalPanelEsc);
+  function closeLeavesApprovalPanelEsc(e) { 
+    if(e.key==='Escape') { 
+      overlay.remove(); 
+      window.removeEventListener('keydown', closeLeavesApprovalPanelEsc); 
+    } 
+  }
+  
+  // Tab switching
+  sheet.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      sheet.querySelectorAll('[data-tab]').forEach(b => {
+        b.classList.remove('btn-tab-active');
+        b.style.background = '#fff';
+        b.style.color = '#75819a';
+        b.style.border = '1px solid #e6e2f2';
+      });
+      this.classList.add('btn-tab-active');
+      this.style.background = '#edeaff';
+      this.style.color = '#7d3bc5';
+      this.style.border = '1.3px solid #cebbf6';
+    });
+  });
+  
+  // Status filter switching
+  sheet.querySelectorAll('[data-status]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      sheet.querySelectorAll('[data-status]').forEach(b => {
+        b.classList.remove('btn-status-active');
+        b.style.background = '#fff';
+        b.style.border = '1px solid #e6e2f2';
+      });
+      this.classList.add('btn-status-active');
+      this.style.background = '#edeaff';
+      this.style.border = '1.3px solid #cebbf6';
+    });
+  });
+}
 </script>
 </body>
 </html>

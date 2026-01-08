@@ -157,23 +157,6 @@ html, body, .container-fluid, .row, .dashboard-main, .slider-wrapper, .card-slid
   overflow-x: hidden !important;
 }
 .card-slider { position: relative !important; overflow-x: visible !important; }
-.slick-custom-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex !important;
-  justify-content: center;
-  align-items: center;
-  z-index: 50 !important;
-  opacity: 1 !important;
-  pointer-events: all !important;
-}
-.slick-custom-arrow-left { left: 0 !important; }
-.slick-custom-arrow-right { right: 0 !important; }
-.slick-custom-arrow.slick-disabled {
-  opacity: 0.4 !important;
-  pointer-events: none !important;
-}
 .container-attendance {
   max-width: 1150px;
   margin: 0 auto;

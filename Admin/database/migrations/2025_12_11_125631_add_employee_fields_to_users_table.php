@@ -12,9 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('department')->nullable();
-            $table->string('phone')->nullable();
-            $table->string('shifting_time')->nullable();
+            //
         });
     }
 
@@ -24,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['department', 'phone', 'shifting_time']);
+            //
         });
     }
 };

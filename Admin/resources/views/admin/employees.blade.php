@@ -14,7 +14,7 @@
     </div>
     <div class="d-flex align-items-center mb-3 flex-wrap">
       <div class="btn-group me-3">
-        <button class="btn btn-outline-primary active">All <span class="badge bg-primary" id="allUsersCount">{{ isset($employees) ? $employees->count() : 0 }}</span></button>
+        <button class="btn btn-outline-primary active">All <span class="badge bg-primary" id="allUsersCount">{{ count($employees ?? []) }}</span></button>
         <button class="btn btn-outline-secondary">Active <span class="badge bg-light text-dark">34</span></button>
         <button class="btn btn-outline-secondary">Inactive <span class="badge bg-light text-dark">25</span></button>
       </div>
@@ -39,7 +39,11 @@
           </tr>
         </thead>
         <tbody id="employee-table-body">
-          @foreach($employees as $employee)
+          @php
+            $employeeCount = isset($employees) ? (is_countable($employees) ? count($employees) : $employees->count()) : 0;
+          @endphp
+          @if($employeeCount > 0)
+            @foreach($employees as $employee)
             <tr data-employee-id="{{ $employee->id }}">
               <td><input type="checkbox" /></td>
               <td>
@@ -77,7 +81,14 @@
   </button>
 </td>
             </tr>
-          @endforeach
+            @endforeach
+          @else
+            <tr>
+              <td colspan="8" class="text-center py-4">
+                <p class="text-muted mb-0">No employees found. Add a new member to get started.</p>
+              </td>
+            </tr>
+          @endif
         </tbody>
       </table>
     </div>
@@ -118,17 +129,254 @@
 <!-- New Employee Modal -->
 <div class="modal fade" id="newEmployeeModal" tabindex="-1" aria-labelledby="newEmployeeModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl">
-    <div class="modal-content" style="background:#233155;color:#fff;">
-      <div class="modal-header border-0">
+    <div class="modal-content" style="background:#233155;color:#fff;pointer-events: auto !important; position: relative; z-index: 1057 !important;">
+      <div class="modal-header border-0" style="pointer-events: auto !important;">
         <h4 class="modal-title w-100 text-center" id="newEmployeeModalLabel">New Employee Registration Form</h4>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" style="pointer-events: auto !important; position: relative; z-index: 1059 !important; overflow: visible !important;">
         @include('admin.partials.employee_form')
+        <script>
+        // AGGRESSIVE FIX: Force enable inputs immediately
+        (function() {
+          function forceEnableInputs() {
+            const form = document.getElementById('employee-register-form');
+            if (form) {
+              const inputs = form.querySelectorAll('input:not([type="submit"]):not([type="button"]):not([type="file"]), textarea, select');
+              inputs.forEach(input => {
+                // Remove ALL blocking
+                input.readOnly = false;
+                input.disabled = false;
+                input.removeAttribute('readonly');
+                input.removeAttribute('disabled');
+                
+                // Force CSS
+                input.style.setProperty('pointer-events', 'auto', 'important');
+                input.style.setProperty('user-select', 'text', 'important');
+                input.style.setProperty('-webkit-user-select', 'text', 'important');
+                input.style.setProperty('cursor', 'text', 'important');
+                input.style.setProperty('z-index', '1001', 'important');
+                input.style.setProperty('position', 'relative', 'important');
+                
+                // Make sure it's focusable
+                input.tabIndex = 0;
+                
+                // Force click to work - AGGRESSIVE
+                input.addEventListener('mousedown', function(e) {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  this.focus();
+                  this.click();
+                  return true;
+                }, { passive: false, capture: true });
+                
+                input.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  this.focus();
+                  return true;
+                }, { passive: false, capture: true });
+                
+                input.addEventListener('mouseup', function(e) {
+                  e.stopPropagation();
+                  this.focus();
+                  return true;
+                }, { passive: false, capture: true });
+              });
+            }
+          }
+          
+          // Run immediately
+          forceEnableInputs();
+          
+          // Run after a delay
+          setTimeout(forceEnableInputs, 100);
+          setTimeout(forceEnableInputs, 500);
+        })();
+        </script>
       </div>
     </div>
   </div>
 </div>
+<style>
+/* Fix modal inputs */
+#newEmployeeModal .modal-content,
+#newEmployeeModal .modal-body,
+#newEmployeeModal form,
+#newEmployeeModal input,
+#newEmployeeModal textarea,
+#newEmployeeModal select {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+#newEmployeeModal .form-control {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text !important;
+}
+
+#newEmployeeModal input[type="text"],
+#newEmployeeModal input[type="email"],
+#newEmployeeModal input[type="password"],
+#newEmployeeModal input[type="file"],
+#newEmployeeModal textarea {
+  cursor: text !important;
+}
+
+#newEmployeeModal input[type="text"]:hover,
+#newEmployeeModal input[type="email"]:hover,
+#newEmployeeModal input[type="password"]:hover,
+#newEmployeeModal input[type="file"]:hover,
+#newEmployeeModal textarea:hover,
+#newEmployeeModal input[type="text"]:focus,
+#newEmployeeModal input[type="email"]:focus,
+#newEmployeeModal input[type="password"]:focus,
+#newEmployeeModal input[type="file"]:focus,
+#newEmployeeModal textarea:focus {
+  cursor: text !important;
+}
+
+/* Ensure cursor is visible in all input states */
+#newEmployeeModal input,
+#newEmployeeModal textarea {
+  caret-color: #fff !important;
+}
+
+#newEmployeeModal input:focus,
+#newEmployeeModal textarea:focus {
+  caret-color: #fff !important;
+  cursor: text !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+}
+
+/* Force inputs to be interactive - CRITICAL */
+#newEmployeeModal input[type="text"],
+#newEmployeeModal input[type="email"],
+#newEmployeeModal input[type="password"],
+#newEmployeeModal textarea {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  cursor: text !important;
+  caret-color: #fff !important;
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation !important;
+}
+
+/* CRITICAL FIX: Remove ALL overlays and ensure inputs are clickable */
+#newEmployeeModal {
+  z-index: 1055 !important;
+}
+
+#newEmployeeModal .modal-dialog {
+  z-index: 1056 !important;
+  pointer-events: auto !important;
+}
+
+#newEmployeeModal .modal-content {
+  z-index: 1057 !important;
+  pointer-events: auto !important;
+  position: relative !important;
+}
+
+#newEmployeeModal .modal-header {
+  pointer-events: auto !important;
+  z-index: 1058 !important;
+  position: relative !important;
+}
+
+#newEmployeeModal .modal-body {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 1059 !important;
+}
+
+#newEmployeeModal form {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 1060 !important;
+}
+
+/* CRITICAL: Inputs must be on top and clickable */
+#newEmployeeModal input,
+#newEmployeeModal textarea,
+#newEmployeeModal select {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  position: relative !important;
+  z-index: 9999 !important;
+  cursor: text !important;
+  background: #1a2332 !important;
+}
+
+#newEmployeeModal input:focus,
+#newEmployeeModal textarea:focus,
+#newEmployeeModal select:focus {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+  border-color: #7d3bc5 !important;
+  z-index: 9999 !important;
+  cursor: text !important;
+}
+
+/* Remove modal backdrop from blocking inputs */
+.modal-backdrop {
+  z-index: 1040 !important;
+  pointer-events: auto !important;
+}
+
+/* Remove any pseudo-elements that might block */
+#newEmployeeModal .modal-content::before,
+#newEmployeeModal .modal-content::after,
+#newEmployeeModal .modal-body::before,
+#newEmployeeModal .modal-body::after,
+#newEmployeeModal form::before,
+#newEmployeeModal form::after {
+  display: none !important;
+  pointer-events: none !important;
+  content: none !important;
+}
+
+/* Ensure labels don't block inputs */
+#newEmployeeModal label {
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+/* Ensure row and col don't block */
+#newEmployeeModal .row,
+#newEmployeeModal .col-md-6,
+#newEmployeeModal .col-md-12,
+#newEmployeeModal .mb-3 {
+  pointer-events: none !important;
+}
+
+#newEmployeeModal .row > *,
+#newEmployeeModal .col-md-6 > *,
+#newEmployeeModal .col-md-12 > * {
+  pointer-events: auto !important;
+}
+
+/* Ensure modal backdrop doesn't block */
+.modal-backdrop {
+  pointer-events: none !important;
+}
+
+#newEmployeeModal.show ~ .modal-backdrop {
+  pointer-events: auto !important;
+}
+</style>
 <style>
 .table > :not(:last-child) > :last-child > * {
   border-bottom-color: #f0f1f3;
@@ -181,286 +429,167 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Function to handle form submission
   function handleFormSubmit(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const form = e.target;
+    
+    if (!form) {
+      alert('Form not found!');
+      return false;
     }
     
-    const form = e ? e.target : document.getElementById('employee-register-form');
-    console.log('=== FORM SUBMISSION STARTED ===');
-    console.log('Form:', form);
+    // Validate form
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return false;
+    }
     
-    const formData = new FormData(form);
     const employeeId = form.currentEditingEmployeeId;
     const isEdit = !!employeeId;
     
-    console.log('Is Edit:', isEdit);
-    console.log('Employee ID:', employeeId);
-    console.log('Form Data:');
-    for (let pair of formData.entries()) {
-      console.log('  ' + pair[0] + ': ' + pair[1]);
+    // Check required fields
+    if (!form.name.value || !form.email.value || (!isEdit && !form.password.value)) {
+      alert('Please fill all required fields (Name, Email' + (isEdit ? '' : ', Password') + ')');
+      return false;
     }
     
     // Show loading state
     const submitBtn = form.querySelector('button[type="submit"]');
-    const originalBtnText = submitBtn ? submitBtn.innerHTML : 'SUBMIT';
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerHTML = 'Saving...';
     }
 
+    // Set form action and method for traditional form submission
     const url = isEdit ? `/admin/employees/${employeeId}` : '/admin/employees';
-    const method = isEdit ? 'PUT' : 'POST';
+    form.action = url;
+    form.method = 'POST';
     
     // Add _method for PUT request
     if (isEdit) {
-      formData.append('_method', 'PUT');
+      let methodInput = form.querySelector('input[name="_method"]');
+      if (!methodInput) {
+        methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        form.appendChild(methodInput);
+      }
+      methodInput.value = 'PUT';
     }
     
-    console.log('Request URL:', url);
-    console.log('Request Method:', method);
-    console.log('CSRF Token:', csrfToken ? 'Found' : 'Missing!');
-
-    fetch(url, {
-      method: method,
-      headers: {
-        'X-CSRF-TOKEN': csrfToken,
-        'Accept': 'application/json'
-      },
-      body: formData
-    })
-    .then(response => {
-      console.log('=== RESPONSE RECEIVED ===');
-      console.log('Status:', response.status);
-      console.log('Status Text:', response.statusText);
-      console.log('OK:', response.ok);
-      
-      // Get response text first to see what we're dealing with
-      return response.text().then(text => {
-        console.log('Response Text:', text);
-        try {
-          return JSON.parse(text);
-        } catch (e) {
-          console.error('Failed to parse JSON:', e);
-          console.error('Response was:', text);
-          throw new Error('Invalid JSON response from server: ' + text.substring(0, 100));
-        }
-      });
-    })
-    .then(data => {
-      console.log('=== PARSED RESPONSE ===');
-      console.log('Response Data:', data);
-      
-      if (data && data.success && data.employee) {
-        const employee = data.employee;
-        console.log('=== SUCCESS ===');
-        console.log('Employee saved to database!');
-        console.log('Employee ID:', employee.id);
-        console.log('Employee Name:', employee.name);
-        
-        // Add data to table immediately
-        console.log('=== ADDING DATA TO TABLE ===');
-        console.log('Employee:', employee);
-        
-        const tbody = document.getElementById('employee-table-body');
-        console.log('Table body found:', tbody ? 'YES' : 'NO');
-        
-        if (!tbody) {
-          console.error('ERROR: Table body not found!');
-          alert('Error: Table body not found. Please refresh the page.');
-          return;
-        }
-        
-        // Create new row
-        const tr = document.createElement('tr');
-        tr.setAttribute('data-employee-id', employee.id);
-        
-        // Get image source
-        let imgSrc = 'https://randomuser.me/api/portraits/men/' + (Math.floor(Math.random() * 30) + 20) + '.jpg';
-        if (employee.profile_pic) {
-          imgSrc = '/' + employee.profile_pic;
-        }
-        
-        tr.innerHTML = `
-          <td><input type='checkbox' /></td>
-          <td>
-            <div class='d-flex align-items-center'>
-              <img src='${imgSrc}' class='rounded-circle me-2' width='40' height='40' alt='Profile' />
-              <div>
-                <div class='fw-bold'>${employee.name || '--'}</div>
-                <h6 style='font-size:13px;font-weight:500;color:#76808d;margin:0;line-height:1.3;'>${employee.company_role || '--'}</h6>
-              </div>
-            </div>
-          </td>
-          <td>
-            <div class='fw-bold'>${employee.phone || '-'}</div>
-            <small class='text-muted'>${employee.email || '--'}</small>
-          </td>
-          <td><span class='badge bg-success-subtle text-success'>Available</span></td>
-          <td>${employee.department || '--'}</td>
-          <td>${employee.role_title || '--'}</td>
-          <td>${employee.shifting_time || '--'}</td>
-          <td class='d-flex align-items-center gap-1'>
-            <button type='button' class='btn btn-sm btn-info employee-view d-flex align-items-center justify-content-center'>
-              <i class='bi bi-eye-fill me-1' style='font-size:1.12em;color:#fff;'></i>View
-            </button>
-            <button type='button' class='btn btn-sm btn-warning employee-edit d-flex align-items-center justify-content-center' data-employee-id='${employee.id}'>
-              <i class='bi bi-pencil-fill me-1' style='font-size:1.12em;'></i>Edit
-            </button>
-            <button type='button' class='btn btn-sm btn-danger employee-delete d-flex align-items-center justify-content-center' data-employee-id='${employee.id}'>
-              <i class='bi bi-trash-fill me-1' style='font-size:1.12em;color:#fff;'></i>Delete
-            </button>
-          </td>
-        `;
-        
-        // Add row at the top of table
-        if (tbody.firstChild) {
-          tbody.insertBefore(tr, tbody.firstChild);
-        } else {
-          tbody.appendChild(tr);
-        }
-        
-        console.log('✓ Row added to table!');
-        console.log('Total rows in table:', tbody.children.length);
-        
-        // Update count
-        const countEl = document.getElementById('allUsersCount');
-        if (countEl) {
-          const currentCount = parseInt(countEl.textContent) || 0;
-          countEl.textContent = currentCount + 1;
-          console.log('✓ Count updated to:', currentCount + 1);
-        } else {
-          console.error('Count element not found!');
-        }
-        
-        console.log('✓✓✓ DATA SUCCESSFULLY ADDED TO TABLE ✓✓✓');
-        
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
-        if (modal) {
-          modal.hide();
-        }
-        
-        // Reset form
-        if (form) {
-          form.reset();
-          delete form.currentEditingEmployeeId;
-          delete form.currentEditingRow;
-        }
-        
-        // Show success message
-        alert('Employee saved successfully! Data is now showing in Teams list.');
-        
-        // Data is already added to table above - NO PAGE RELOAD NEEDED
-        
-      } else {
-        console.error('Response indicates failure:', data);
-        const errorMsg = data.message || data.error || 'Unknown error occurred';
-        alert('Error: ' + errorMsg);
-        if (data.errors) {
-          console.error('Validation errors:', data.errors);
-          const errors = Object.values(data.errors).flat().join('\n');
-          alert('Validation Errors:\n' + errors);
-        }
-      }
-    })
-    .catch(error => {
-      console.error('=== FETCH ERROR ===');
-      console.error('Error object:', error);
-      console.error('Error message:', error.message);
-      console.error('Error stack:', error.stack);
-      
-      let errorMessage = 'Error saving employee. Please check console for details.';
-      if (error.message) {
-        errorMessage = 'Error: ' + error.message;
-      }
-      alert(errorMessage);
-    })
-    .finally(() => {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnText;
-      }
-    });
+    // Submit form traditionally (will cause page reload with HTML response)
+    form.submit();
   }
   
-  // Attach form listener when modal is shown - THIS IS CRITICAL
-  const newEmployeeModal = document.getElementById('newEmployeeModal');
-  if (newEmployeeModal) {
-    newEmployeeModal.addEventListener('shown.bs.modal', function() {
-      console.log('=== MODAL OPENED - ATTACHING FORM HANDLER ===');
-      setTimeout(function() {
-        const form = document.getElementById('employee-register-form');
-        if (form) {
-          console.log('✓ Form found in modal!');
-          
-          // Remove ALL existing listeners by cloning the form
-          const newForm = form.cloneNode(true);
-          form.parentNode.replaceChild(newForm, form);
-          
-          // Get the new form reference
-          const actualForm = document.getElementById('employee-register-form');
-          
-          // Attach submit handler directly
-          actualForm.addEventListener('submit', function(e) {
-            console.log('=== FORM SUBMIT EVENT FIRED ===');
-            e.preventDefault();
-            e.stopPropagation();
-            handleFormSubmit(e);
-            return false;
-          });
-          
-          console.log('✓ Form submit listener attached successfully!');
-        } else {
-          console.error('✗ Form not found in modal!');
-        }
-      }, 200);
-    });
-  }
-  
-  // SIMPLE DIRECT SOLUTION - Handle form submission
-  document.addEventListener('submit', function(e) {
-    if (e.target && e.target.id === 'employee-register-form') {
-      console.log('=== FORM SUBMITTED ===');
-      e.preventDefault();
-      e.stopPropagation();
-      handleFormSubmit(e);
-      return false;
-    }
-  });
-  
-  // DIRECT BUTTON CLICK HANDLER - SIMPLE AND GUARANTEED TO WORK
-  document.addEventListener('click', function(e) {
-    // Check if clicked element is submit button or inside submit button
-    const submitBtn = e.target.closest('button[type="submit"]');
-    if (submitBtn && submitBtn.closest('#employee-register-form')) {
-      console.log('=== SUBMIT BUTTON CLICKED ===');
-      alert('Submit button clicked! Form will be submitted now...');
-      
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      
+  // AGGRESSIVE FIX: Force enable inputs when modal opens
+  document.addEventListener('DOMContentLoaded', function() {
+    function forceEnableAllInputs() {
       const form = document.getElementById('employee-register-form');
-      if (!form) {
-        console.error('ERROR: Form not found!');
-        alert('ERROR: Form not found! Please refresh the page.');
-        return false;
-      }
+      if (!form) return;
       
-      // Validate form
-      if (!form.checkValidity()) {
-        console.log('Form validation failed');
-        form.reportValidity();
-        return false;
-      }
-      
-      console.log('Form is valid, calling handleFormSubmit...');
-      // Call handler directly
-      handleFormSubmit({ target: form, preventDefault: () => {}, stopPropagation: () => {} });
-      return false;
+      const inputs = form.querySelectorAll('input:not([type="submit"]):not([type="button"]):not([type="file"]), textarea, select');
+      inputs.forEach(input => {
+        // Remove ALL blocking
+        input.readOnly = false;
+        input.disabled = false;
+        input.removeAttribute('readonly');
+        input.removeAttribute('disabled');
+        
+        // Force CSS with !important
+        input.style.setProperty('pointer-events', 'auto', 'important');
+        input.style.setProperty('user-select', 'text', 'important');
+        input.style.setProperty('-webkit-user-select', 'text', 'important');
+        input.style.setProperty('cursor', 'text', 'important');
+        input.style.setProperty('caret-color', '#fff', 'important');
+        input.style.setProperty('z-index', '1001', 'important');
+        input.style.setProperty('position', 'relative', 'important');
+        
+        // Ensure focusable
+        input.tabIndex = 0;
+        
+        // Force enable - AGGRESSIVE approach
+        input.setAttribute('tabindex', '0');
+        
+        // Remove any blocking event listeners by cloning
+        const parent = input.parentNode;
+        const nextSibling = input.nextSibling;
+        const newInput = document.createElement(input.tagName);
+        
+        // Copy all attributes except readonly/disabled
+        Array.from(input.attributes).forEach(attr => {
+          if (attr.name !== 'readonly' && attr.name !== 'disabled') {
+            newInput.setAttribute(attr.name, attr.value);
+          }
+        });
+        
+        newInput.value = input.value || '';
+        newInput.readOnly = false;
+        newInput.disabled = false;
+        
+        // Force CSS
+        newInput.style.setProperty('pointer-events', 'auto', 'important');
+        newInput.style.setProperty('user-select', 'text', 'important');
+        newInput.style.setProperty('cursor', 'text', 'important');
+        newInput.style.setProperty('z-index', '9999', 'important');
+        newInput.style.setProperty('position', 'relative', 'important');
+        newInput.style.setProperty('background', '#1a2332', 'important');
+        newInput.style.setProperty('color', '#fff', 'important');
+        
+        // Replace
+        if (nextSibling) {
+          parent.insertBefore(newInput, nextSibling);
+        } else {
+          parent.appendChild(newInput);
+        }
+        parent.removeChild(input);
+        
+        // Add click handlers to new input
+        newInput.addEventListener('mousedown', function(e) {
+          e.stopPropagation();
+          this.focus();
+        }, { passive: false, capture: true });
+        
+        newInput.addEventListener('click', function(e) {
+          e.stopPropagation();
+          this.focus();
+        }, { passive: false, capture: true });
+      });
     }
-  }, true);
+    
+    // Attach form submit handler
+    const form = document.getElementById('employee-register-form');
+    if (form && !form.hasAttribute('data-submit-handled')) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        handleFormSubmit(e);
+        return false;
+      });
+      form.setAttribute('data-submit-handled', 'true');
+    }
+    
+    // When modal opens, force enable inputs
+    const newEmployeeModal = document.getElementById('newEmployeeModal');
+    if (newEmployeeModal) {
+      newEmployeeModal.addEventListener('show.bs.modal', function() {
+        setTimeout(forceEnableAllInputs, 50);
+      });
+      
+      newEmployeeModal.addEventListener('shown.bs.modal', function() {
+        forceEnableAllInputs();
+        setTimeout(forceEnableAllInputs, 100);
+        setTimeout(forceEnableAllInputs, 300);
+        setTimeout(forceEnableAllInputs, 500);
+      });
+    }
+    
+    // Also check if modal is already open
+    setTimeout(function() {
+      if (document.getElementById('newEmployeeModal') && document.getElementById('newEmployeeModal').classList.contains('show')) {
+        forceEnableAllInputs();
+      }
+    }, 1000);
+  });
 
   // Helper function to update or add employee row
   function updateOrAddEmployeeRow(employee, imgSrc, isEdit, form) {
@@ -511,41 +640,29 @@ document.addEventListener('DOMContentLoaded', function() {
       console.log('Row added successfully');
     }
     
-    // Close modal and reset form
-    if (form) {
-      form.reset();
-      delete form.currentEditingEmployeeId;
-      delete form.currentEditingRow;
-    }
-    
-    const successMsg = isEdit ? 'Employee updated successfully!' : 'Employee registered successfully!';
-    console.log('=== FORM SUBMISSION COMPLETE ===');
-    
-    // Close modal first
-    const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
-    if (modal) {
-      modal.hide();
-      console.log('Modal closed');
-    }
-    
-    // Show success message
-    alert(successMsg);
-    
-    // Reload page immediately to show fresh data from database
-    window.location.reload();
+    // Note: Modal closing and form reset is handled in the response handler
+    // This function just updates the table row
   }
 
   // Helper function to add row to table
   function addRowToTable(employee, imgSrc) {
+    console.log('addRowToTable called with:', employee, imgSrc);
+    console.log('Tbody element:', tbody);
+    
+    if (!tbody) {
+      console.error('❌ Tbody is null! Cannot add row.');
+      return;
+    }
+    
     const tr = document.createElement('tr');
     tr.setAttribute('data-employee-id', employee.id);
     tr.innerHTML = `
       <td><input type='checkbox' /></td>
       <td><div class='d-flex align-items-center'>
         <img src='${imgSrc}' class='rounded-circle me-2' width='40' height='40' alt='Profile' />
-        <div><div class='fw-bold'>${employee.name}</div>
+        <div><div class='fw-bold'>${employee.name || '--'}</div>
         <h6 style='font-size:13px;font-weight:500;color:#76808d;margin:0;line-height:1.3;'>${employee.company_role || '--'}</h6></div></div></td>
-      <td><div class='fw-bold'>${employee.phone || '-'} </div><small class='text-muted'>${employee.email}</small></td>
+      <td><div class='fw-bold'>${employee.phone || '-'} </div><small class='text-muted'>${employee.email || '--'}</small></td>
       <td><span class='badge bg-success-subtle text-success'>Available</span></td>
       <td>${employee.department || '--'}</td>
       <td>${employee.role_title || '--'}</td>
@@ -561,8 +678,19 @@ document.addEventListener('DOMContentLoaded', function() {
           <i class='bi bi-trash-fill me-1' style='font-size:1.12em;color:#fff;'></i>Delete
         </button>
       </td>`;
+    
+    console.log('Row HTML created, prepending to tbody...');
     tbody.prepend(tr);
-    updateAllUsersCount();
+    console.log('✓ Row prepended. Tbody now has', tbody.children.length, 'rows');
+    
+    // Update count
+    if (allUsersCountEl) {
+      const currentCount = parseInt(allUsersCountEl.textContent) || 0;
+      allUsersCountEl.textContent = currentCount + 1;
+      console.log('✓ Count updated to:', currentCount + 1);
+    } else {
+      console.warn('⚠ allUsersCountEl not found');
+    }
   }
 
   // Search filter logic
@@ -662,76 +790,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Helper function to update or add employee row
+  // Helper function to update or add employee row (kept for backward compatibility)
   function updateOrAddEmployeeRow(employee, imgSrc, isEdit, form) {
-    console.log('=== UPDATING TABLE ===');
-    console.log('Is Edit:', isEdit);
-    console.log('Employee:', employee);
-    console.log('Image Source:', imgSrc);
-    
-    if (isEdit && form && form.currentEditingRow) {
-      // Update existing row
-      console.log('Updating existing row...');
-      const row = form.currentEditingRow;
-      const imgEl = row.querySelector('img');
-      if (imgEl) imgEl.src = imgSrc;
-      
-      const nameEl = row.querySelectorAll('.fw-bold')[0];
-      if (nameEl) nameEl.innerText = employee.name || '--';
-      
-      const roleEl = row.querySelector('h6');
-      if (roleEl) roleEl.innerText = employee.company_role || '--';
-      
-      const contactCell = row.querySelectorAll('td')[2];
-      if (contactCell) {
-        contactCell.innerHTML = `<div class='fw-bold'>${employee.phone || '-'}</div><small class='text-muted'>${employee.email || '--'}</small>`;
-      }
-      
-      const deptCell = row.querySelectorAll('td')[4];
-      if (deptCell) deptCell.innerText = employee.department || '--';
-      
-      const roleTitleCell = row.querySelectorAll('td')[5];
-      if (roleTitleCell) roleTitleCell.innerText = employee.role_title || '--';
-      
-      const shiftCell = row.querySelectorAll('td')[6];
-      if (shiftCell) shiftCell.innerText = employee.shifting_time || '--';
-      
-      row.setAttribute('data-employee-id', employee.id);
-      
-      const editBtn = row.querySelector('.employee-edit');
-      const deleteBtn = row.querySelector('.employee-delete');
-      if (editBtn) editBtn.setAttribute('data-employee-id', employee.id);
-      if (deleteBtn) deleteBtn.setAttribute('data-employee-id', employee.id);
-      
-      console.log('Row updated successfully');
-    } else {
-      // Add new row
-      console.log('Adding new row to table...');
-      addRowToTable(employee, imgSrc);
-      console.log('Row added successfully');
-    }
-    
-    // Close modal and reset form
-    if (form) {
-      form.reset();
-      delete form.currentEditingEmployeeId;
-      delete form.currentEditingRow;
-    }
-    
-    const modal = bootstrap.Modal.getInstance(document.getElementById('newEmployeeModal'));
-    if (modal) {
-      modal.hide();
-      console.log('Modal closed');
-    }
-    
-    const successMsg = isEdit ? 'Employee updated successfully!' : 'Employee registered successfully!';
-    alert(successMsg);
-    console.log('=== FORM SUBMISSION COMPLETE ===');
-    
-    // Reload page after 1 second to show fresh data from database
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
+    // This function is no longer used - logic moved to response handler
+    // Keeping for backward compatibility
   }
 
   // SIMPLE: Jab department create ho, to button add karo
@@ -951,6 +1013,9 @@ document.addEventListener('DOMContentLoaded', function() {
       */
     });
   }
+});
+
+  // REMOVED: Duplicate code that was cloning inputs and breaking typing
 });
 </script>
 @endsection
