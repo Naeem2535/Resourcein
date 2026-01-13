@@ -29,7 +29,14 @@
     </div>
     <div class="col-md-6 mb-3" style="padding-left: 10px; padding-right: 10px;">
       <label class="form-label fw-bold" style="font-size: 1rem; color: #fff; margin-bottom: 8px;">Role Title</label>
-      <input type="text" class="form-control" name="role_title" placeholder="Enter role title" autocomplete="off" style="border-radius: 8px; border: 1px solid #3a4a6b; padding: 10px 16px; background: #1a2332; color: #fff; font-size: 0.95rem; pointer-events: auto !important; user-select: text !important; -webkit-user-select: text !important; cursor: text !important; width: 100%; caret-color: #fff !important; z-index: 9999 !important; position: relative !important;" />
+      <select class="form-select form-control" name="role_title" id="employeeRoleTitleSelect" autocomplete="off" style="border-radius: 8px; border: 2px solid #7d3bc5; padding: 10px 16px; background: #1a2332; color: #fff; font-size: 0.95rem; pointer-events: auto !important; cursor: pointer !important; width: 100%; z-index: 9999 !important; position: relative !important; appearance: auto !important; -webkit-appearance: menulist !important; -moz-appearance: menulist !important;">
+        <option value="" style="background: #1a2332; color: #8b9dc3;">Select Role Title</option>
+        <option value="Employee" style="background: #1a2332; color: #fff;">Employee</option>
+        <option value="Manager" style="background: #1a2332; color: #fff;">Manager</option>
+        <option value="Account Manager" style="background: #1a2332; color: #fff;">Account Manager</option>
+        <option value="Intern" style="background: #1a2332; color: #fff;">Intern</option>
+        <option value="Other" style="background: #1a2332; color: #fff;">Other</option>
+      </select>
     </div>
   </div>
   

@@ -22,7 +22,7 @@
         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
         <input type="text" class="form-control" placeholder="Search..." id="employee-search" />
       </div>
-      <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> Filter</button>
+      <button type="button" class="btn btn-outline-secondary" id="filterButton"><i class="bi bi-funnel"></i> Filter</button>
     </div>
     <div class="table-responsive">
       <table class="table align-middle">
@@ -62,13 +62,13 @@
                 </div>
               </td>
               <td>
-                <div class="fw-bold">{{ $employee->phone ?? '-' }}</div>
+                <div class="fw-bold">{{ $employee->contact_number ?? $employee->phone ?? '-' }}</div>
                 <small class="text-muted">{{ $employee->email }}</small>
               </td>
               <td><span class="badge bg-success-subtle text-success">Available</span></td>
-              <td>{{ $employee->department ?? '--' }}</td>
-              <td>{{ $employee->role_title ?? '--' }}</td>
-              <td>{{ $employee->shifting_time ?? '--' }}</td>
+              <td>{{ $employee->dept_name ?? $employee->department ?? '--' }}</td>
+              <td>{{ $employee->role ?? $employee->role_title ?? '--' }}</td>
+              <td>{{ $employee->shift_hour ?? $employee->shifting_time ?? '--' }}</td>
 <td class='d-flex align-items-center gap-1'>
   <button type='button' class='btn btn-sm btn-info employee-view d-flex align-items-center justify-content-center'>
     <i class='bi bi-eye-fill me-1' style='font-size:1.12em;color:#fff;'></i>View
@@ -109,14 +109,6 @@
             <label class="form-label fw-bold" style="font-size: 1rem; color: #333; margin-bottom: 8px;">Department Name</label>
             <input type="text" class="form-control" name="department_name" placeholder="Enter department name" required style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 10px 14px; background: #f8f9fa; font-size: 0.95rem;" />
           </div>
-          <div class="mb-4">
-            <label class="form-label fw-bold" style="font-size: 1rem; color: #333; margin-bottom: 8px;">Description</label>
-            <textarea class="form-control" name="description" rows="4" placeholder="Provide a detailed description of the department and its functions..." required style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 10px 14px; background: #f8f9fa; font-size: 0.95rem; resize: vertical;"></textarea>
-          </div>
-          <div class="mb-3">
-            <label class="form-label fw-bold" style="font-size: 1rem; color: #333; margin-bottom: 8px;">Code</label>
-            <input type="text" class="form-control" name="code" placeholder="Enter department code" required style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 10px 14px; background: #f8f9fa; font-size: 0.95rem;" />
-          </div>
           <div class="modal-footer border-0 pt-3">
             <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 8px; padding: 8px 20px;">Cancel</button>
             <button type="submit" class="btn btn-primary" style="background: #7d3bc5; border-color: #7d3bc5; border-radius: 8px; padding: 8px 20px;">Create</button>
@@ -137,7 +129,7 @@
       <div class="modal-body" style="pointer-events: auto !important; position: relative; z-index: 1059 !important; overflow: visible !important;">
         @include('admin.partials.employee_form')
         <script>
-        // AGGRESSIVE FIX: Force enable inputs immediately
+        // AGGRESSIVE FIX: Force enable inputs and dropdowns immediately
         (function() {
           function forceEnableInputs() {
             const form = document.getElementById('employee-register-form');
@@ -150,37 +142,58 @@
                 input.removeAttribute('readonly');
                 input.removeAttribute('disabled');
                 
-                // Force CSS
-                input.style.setProperty('pointer-events', 'auto', 'important');
-                input.style.setProperty('user-select', 'text', 'important');
-                input.style.setProperty('-webkit-user-select', 'text', 'important');
-                input.style.setProperty('cursor', 'text', 'important');
-                input.style.setProperty('z-index', '1001', 'important');
-                input.style.setProperty('position', 'relative', 'important');
-                
-                // Make sure it's focusable
-                input.tabIndex = 0;
-                
-                // Force click to work - AGGRESSIVE
-                input.addEventListener('mousedown', function(e) {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  this.focus();
-                  this.click();
-                  return true;
-                }, { passive: false, capture: true });
-                
-                input.addEventListener('click', function(e) {
-                  e.stopPropagation();
-                  this.focus();
-                  return true;
-                }, { passive: false, capture: true });
-                
-                input.addEventListener('mouseup', function(e) {
-                  e.stopPropagation();
-                  this.focus();
-                  return true;
-                }, { passive: false, capture: true });
+                // For select dropdowns, ensure they're clickable
+                if (input.tagName === 'SELECT') {
+                  input.style.setProperty('pointer-events', 'auto', 'important');
+                  input.style.setProperty('cursor', 'pointer', 'important');
+                  input.style.setProperty('z-index', '10000', 'important');
+                  input.style.setProperty('position', 'relative', 'important');
+                  input.style.setProperty('overflow', 'visible', 'important');
+                  input.tabIndex = 0;
+                  
+                  // Remove any event listeners that might block
+                  input.onmousedown = null;
+                  input.onclick = null;
+                  
+                  // Allow dropdown to open
+                  input.addEventListener('mousedown', function(e) {
+                    e.stopPropagation();
+                    // Don't prevent default for select - let it open
+                    return true;
+                  }, { passive: true });
+                } else {
+                  // Force CSS for inputs/textareas
+                  input.style.setProperty('pointer-events', 'auto', 'important');
+                  input.style.setProperty('user-select', 'text', 'important');
+                  input.style.setProperty('-webkit-user-select', 'text', 'important');
+                  input.style.setProperty('cursor', 'text', 'important');
+                  input.style.setProperty('z-index', '1001', 'important');
+                  input.style.setProperty('position', 'relative', 'important');
+                  
+                  // Make sure it's focusable
+                  input.tabIndex = 0;
+                  
+                  // Force click to work - AGGRESSIVE
+                  input.addEventListener('mousedown', function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    this.focus();
+                    this.click();
+                    return true;
+                  }, { passive: false, capture: true });
+                  
+                  input.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    this.focus();
+                    return true;
+                  }, { passive: false, capture: true });
+                  
+                  input.addEventListener('mouseup', function(e) {
+                    e.stopPropagation();
+                    this.focus();
+                    return true;
+                  }, { passive: false, capture: true });
+                }
               });
             }
           }
@@ -252,6 +265,33 @@
   outline-offset: 2px !important;
 }
 
+/* Department Dropdown Styling */
+#newEmployeeModal select[name="department"],
+#employeeDepartmentSelect {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 12px !important;
+  padding-right: 40px !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+}
+
+#newEmployeeModal select[name="department"]:focus,
+#employeeDepartmentSelect:focus {
+  border-color: #7d3bc5 !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+}
+
+#newEmployeeModal select[name="department"] option,
+#employeeDepartmentSelect option {
+  background: #1a2332 !important;
+  color: #fff !important;
+  padding: 10px !important;
+}
+
 /* Force inputs to be interactive - CRITICAL */
 #newEmployeeModal input[type="text"],
 #newEmployeeModal input[type="email"],
@@ -306,8 +346,7 @@
 
 /* CRITICAL: Inputs must be on top and clickable */
 #newEmployeeModal input,
-#newEmployeeModal textarea,
-#newEmployeeModal select {
+#newEmployeeModal textarea {
   pointer-events: auto !important;
   user-select: text !important;
   -webkit-user-select: text !important;
@@ -317,9 +356,21 @@
   background: #1a2332 !important;
 }
 
+/* Select dropdown should have pointer cursor and be fully clickable */
+#newEmployeeModal select {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 10000 !important;
+  cursor: pointer !important;
+  background: #1a2332 !important;
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  appearance: menulist !important;
+  overflow: visible !important;
+}
+
 #newEmployeeModal input:focus,
-#newEmployeeModal textarea:focus,
-#newEmployeeModal select:focus {
+#newEmployeeModal textarea:focus {
   pointer-events: auto !important;
   user-select: text !important;
   -webkit-user-select: text !important;
@@ -328,6 +379,28 @@
   border-color: #7d3bc5 !important;
   z-index: 9999 !important;
   cursor: text !important;
+}
+
+#newEmployeeModal select:focus {
+  pointer-events: auto !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+  border-color: #7d3bc5 !important;
+  z-index: 10001 !important;
+  cursor: pointer !important;
+}
+
+/* Ensure select dropdowns are always clickable and not blocked */
+#newEmployeeModal select,
+#newEmployeeModal select:active,
+#newEmployeeModal select:focus,
+#newEmployeeModal select:hover {
+  pointer-events: auto !important;
+  z-index: 10000 !important;
+  position: relative !important;
+  cursor: pointer !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
 }
 
 /* Remove modal backdrop from blocking inputs */
@@ -368,12 +441,131 @@
   pointer-events: auto !important;
 }
 
+/* CRITICAL: Ensure select dropdowns are never blocked */
+#newEmployeeModal select,
+#newEmployeeModal select *,
+#employeeDepartmentSelect,
+#employeeRoleTitleSelect {
+  pointer-events: auto !important;
+  z-index: 10000 !important;
+  position: relative !important;
+  cursor: pointer !important;
+  overflow: visible !important;
+}
+
 /* Ensure modal backdrop doesn't block */
 .modal-backdrop {
   pointer-events: none !important;
+  z-index: 1040 !important;
 }
 
 #newEmployeeModal.show ~ .modal-backdrop {
+  pointer-events: auto !important;
+}
+
+/* CRITICAL: Ensure dropdowns can open above everything */
+#newEmployeeModal .modal-dialog {
+  overflow: visible !important;
+}
+
+#newEmployeeModal .modal-body {
+  overflow: visible !important;
+}
+
+#newEmployeeModal select {
+  overflow: visible !important;
+}
+
+/* Department Dropdown Styling - Proper Dropdown Arrow */
+#newEmployeeModal select[name="department"],
+#employeeDepartmentSelect {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 12px !important;
+  padding-right: 40px !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  cursor: pointer !important;
+}
+
+#newEmployeeModal select[name="department"]:hover,
+#employeeDepartmentSelect:hover {
+  border-color: #7d3bc5 !important;
+  cursor: pointer !important;
+}
+
+#newEmployeeModal select[name="department"]:focus,
+#employeeDepartmentSelect:focus {
+  border-color: #7d3bc5 !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 10001 !important;
+}
+
+#newEmployeeModal select[name="department"]:active,
+#employeeDepartmentSelect:active {
+  pointer-events: auto !important;
+  z-index: 10002 !important;
+}
+
+#newEmployeeModal select[name="department"] option,
+#employeeDepartmentSelect option {
+  background: #1a2332 !important;
+  color: #fff !important;
+  padding: 10px !important;
+}
+
+/* Role Title Dropdown Styling - Proper Dropdown Arrow */
+#newEmployeeModal select[name="role_title"],
+#employeeRoleTitleSelect {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 12px !important;
+  padding-right: 40px !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 10000 !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+#newEmployeeModal select[name="role_title"]:hover,
+#employeeRoleTitleSelect:hover {
+  border-color: #7d3bc5 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 10001 !important;
+}
+
+#newEmployeeModal select[name="role_title"]:focus,
+#employeeRoleTitleSelect:focus {
+  border-color: #7d3bc5 !important;
+  outline: 2px solid #7d3bc5 !important;
+  outline-offset: 2px !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 10001 !important;
+}
+
+#newEmployeeModal select[name="role_title"]:active,
+#employeeRoleTitleSelect:active {
+  pointer-events: auto !important;
+  z-index: 10002 !important;
+}
+
+#newEmployeeModal select[name="role_title"] option,
+#employeeRoleTitleSelect option {
+  background: #1a2332 !important;
+  color: #fff !important;
+  padding: 10px !important;
   pointer-events: auto !important;
 }
 </style>
@@ -400,6 +592,94 @@
 }
 </style>
 <script>
+// Define filter function globally BEFORE DOMContentLoaded so onclick can access it
+window.applyEmployeeFilter = function() {
+  // Get elements
+  const searchInput = document.getElementById('employee-search');
+  const tbody = document.getElementById('employee-table-body');
+  const allUsersCountEl = document.getElementById('allUsersCount');
+  
+  if (!searchInput || !tbody) {
+    alert('Error: Search input or table not found!');
+    return;
+  }
+  
+  // Get search value and convert to lowercase
+  const searchValue = (searchInput.value || '').toLowerCase().trim();
+  
+  // Remove existing "no results" message
+  const existingNoResults = tbody.querySelector('.no-results-message');
+  if (existingNoResults) {
+    existingNoResults.remove();
+  }
+  
+  let visibleCount = 0;
+  const allRows = tbody.querySelectorAll('tr');
+  
+  // Loop through all rows
+  for (let i = 0; i < allRows.length; i++) {
+    const tr = allRows[i];
+    
+    // Skip "no results" message row
+    if (tr.classList.contains('no-results-message')) {
+      continue;
+    }
+    
+    // Skip if it's the "no employees" row (has colspan)
+    if (tr.querySelector('td[colspan]')) {
+      tr.style.display = searchValue === '' ? 'table-row' : 'none';
+      continue;
+    }
+    
+    // Get all cells
+    const cells = tr.querySelectorAll('td');
+    if (cells.length < 7) {
+      tr.style.display = 'none';
+      continue;
+    }
+    
+    // Get name from column 1 - the .fw-bold div inside name column
+    const nameColumn = cells[1];
+    const nameDiv = nameColumn ? nameColumn.querySelector('.fw-bold') : null;
+    const name = nameDiv ? nameDiv.textContent.toLowerCase().trim() : '';
+    
+    // If no search value, show all rows
+    if (searchValue === '') {
+      tr.style.display = 'table-row';
+      visibleCount++;
+    } 
+    // If name matches search value, show the row
+    else if (name.includes(searchValue)) {
+      tr.style.display = 'table-row';
+      visibleCount++;
+    } 
+    // Hide row if name doesn't match
+    else {
+      tr.style.display = 'none';
+    }
+  }
+  
+  // Update count badge
+  if (allUsersCountEl) {
+    if (searchValue === '') {
+      const totalRows = Array.from(allRows).filter(tr => 
+        !tr.querySelector('td[colspan]') && !tr.classList.contains('no-results-message')
+      ).length;
+      allUsersCountEl.textContent = totalRows;
+    } else {
+      allUsersCountEl.textContent = visibleCount;
+    }
+  }
+  
+  // Show "no results" message if no matches found
+  if (visibleCount === 0 && searchValue !== '') {
+    const noResultsRow = document.createElement('tr');
+    noResultsRow.className = 'no-results-message';
+    noResultsRow.innerHTML = '<td colspan="8" class="text-center py-4"><p class="text-muted mb-0">No employees found matching "' + searchValue + '"</p></td>';
+    tbody.appendChild(noResultsRow);
+  }
+};
+
 document.addEventListener('DOMContentLoaded', function() {
   const allUsersCountEl = document.getElementById('allUsersCount');
   const tbody = document.getElementById('employee-table-body');
@@ -427,21 +707,20 @@ document.addEventListener('DOMContentLoaded', function() {
     return form;
   }
   
-  // Function to handle form submission
+  // SIMPLE & WORKING: Form submission handler - allows normal form submission
   function handleFormSubmit(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    
     const form = e.target;
     
     if (!form) {
       alert('Form not found!');
+      e.preventDefault();
       return false;
     }
     
     // Validate form
     if (!form.checkValidity()) {
       form.reportValidity();
+      e.preventDefault();
       return false;
     }
     
@@ -451,6 +730,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Check required fields
     if (!form.name.value || !form.email.value || (!isEdit && !form.password.value)) {
       alert('Please fill all required fields (Name, Email' + (isEdit ? '' : ', Password') + ')');
+      e.preventDefault();
       return false;
     }
     
@@ -461,10 +741,11 @@ document.addEventListener('DOMContentLoaded', function() {
       submitBtn.innerHTML = 'Saving...';
     }
 
-    // Set form action and method for traditional form submission
+    // Set form action and method
     const url = isEdit ? `/admin/employees/${employeeId}` : '/admin/employees';
     form.action = url;
     form.method = 'POST';
+    form.enctype = 'multipart/form-data';
     
     // Add _method for PUT request
     if (isEdit) {
@@ -478,8 +759,14 @@ document.addEventListener('DOMContentLoaded', function() {
       methodInput.value = 'PUT';
     }
     
-    // Submit form traditionally (will cause page reload with HTML response)
-    form.submit();
+    // Log form data
+    console.log('=== SUBMITTING FORM ===');
+    console.log('URL:', url);
+    console.log('Method:', form.method);
+    
+    // DON'T prevent default - let form submit naturally to save to database
+    // This will cause page reload and show updated team list
+    return true; // Allow form to submit
   }
   
   // AGGRESSIVE FIX: Force enable inputs when modal opens
@@ -557,15 +844,30 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
     
-    // Attach form submit handler
+    // FINAL WORKING FIX: Ensure form submits properly
+    // Form will submit naturally without any JavaScript interference
+    // Just make sure form properties are correct
     const form = document.getElementById('employee-register-form');
-    if (form && !form.hasAttribute('data-submit-handled')) {
-      form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        handleFormSubmit(e);
-        return false;
+    if (form) {
+      // Ensure form has correct properties
+      if (!form.action || form.action === '') {
+        form.action = '/admin/employees';
+      }
+      if (!form.method || form.method === '') {
+        form.method = 'POST';
+      }
+      if (!form.enctype || form.enctype === '') {
+        form.enctype = 'multipart/form-data';
+      }
+      
+      console.log('Form configured:', {
+        action: form.action,
+        method: form.method,
+        enctype: form.enctype
       });
-      form.setAttribute('data-submit-handled', 'true');
+      
+      // NO event listener attached - form will submit naturally when submit button clicked
+      // Data will save to database and page will reload showing team list
     }
     
     // When modal opens, force enable inputs
@@ -693,24 +995,58 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Search filter logic
-  if (searchInput) {
-    searchInput.addEventListener('input', function() {
-      const val = (searchInput.value || '').toLowerCase();
-      Array.from(tbody.querySelectorAll('tr')).forEach(function(tr) {
-        const nameCell = tr.querySelector('.fw-bold');
-        if (nameCell && nameCell.textContent.toLowerCase().includes(val)) {
-          tr.style.display = '';
+  // Filter function is already defined globally above (line 404), no need to redefine here
+  
+  // Filter button event listener
+  const filterButton = document.getElementById('filterButton');
+  if (filterButton) {
+    filterButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('Filter button clicked!');
+      
+      // Directly call the function - it should be available globally
+      try {
+        if (window.applyEmployeeFilter) {
+          window.applyEmployeeFilter();
         } else {
-          tr.style.display = 'none';
+          // If function not found, try to call it directly
+          console.error('Function not found, trying direct call...');
+          applyEmployeeFilter();
         }
-      });
+      } catch (error) {
+        console.error('Error calling filter function:', error);
+        alert('Error: ' + error.message);
+      }
+    });
+    console.log('Filter button event listener attached successfully');
+  } else {
+    console.error('Filter button not found!');
+  }
+
+  // Search input - Enter key support
+  if (searchInput) {
+    // Filter on Enter key press
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('Enter key pressed!');
+        if (typeof window.applyEmployeeFilter === 'function') {
+          window.applyEmployeeFilter();
+        }
+      }
     });
   }
 
-  // Update count helper
+  // Update count helper - counts only visible rows
   function updateAllUsersCount() {
-    allUsersCountEl.textContent = tbody.querySelectorAll('tr').length;
+    if (allUsersCountEl) {
+      const visibleRows = Array.from(tbody.querySelectorAll('tr')).filter(tr => {
+        return tr.style.display !== 'none' && !tr.querySelector('td[colspan]');
+      });
+      allUsersCountEl.textContent = visibleRows.length;
+    }
   }
 
   updateAllUsersCount(); // initial
@@ -796,223 +1132,399 @@ document.addEventListener('DOMContentLoaded', function() {
     // Keeping for backward compatibility
   }
 
-  // SIMPLE: Jab department create ho, to button add karo
-  document.addEventListener('DOMContentLoaded', function() {
-    // Existing departments ko dropdown me load karo (agar koi buttons already hain)
-    function loadExistingDepartmentsToDropdown() {
-      const container = document.getElementById('departmentButtonsContainer');
-      const deptDropdown = document.getElementById('employeeDepartmentSelect');
-      
-      if (container && deptDropdown) {
-        // Existing buttons se departments lo
-        const existingButtons = container.querySelectorAll('[data-dept]');
-        existingButtons.forEach(btn => {
-          const deptName = btn.getAttribute('data-dept');
-          // Check if already in dropdown
-          if (!deptDropdown.querySelector(`option[value="${deptName}"]`)) {
-            const option = document.createElement('option');
-            option.value = deptName;
-            option.textContent = deptName;
-            deptDropdown.appendChild(option);
-          }
-        });
+  // REUSABLE FUNCTION: Find and return the department dropdown
+  function getDepartmentDropdown() {
+    let dropdown = document.getElementById('employeeDepartmentSelect');
+    
+    if (!dropdown) {
+      const modal = document.getElementById('newEmployeeModal');
+      if (modal) {
+        dropdown = modal.querySelector('select[name="department"]');
       }
     }
     
-    // Page load pe existing departments load karo
-    loadExistingDepartmentsToDropdown();
-    
-    // SIMPLE LOGIC: Jab Employee Modal open ho, to localStorage se departments dropdown me load karo
-    const newEmployeeModal = document.getElementById('newEmployeeModal');
-    if (newEmployeeModal) {
-      newEmployeeModal.addEventListener('shown.bs.modal', function() {
-        console.log('=== EMPLOYEE MODAL OPENED - LOADING DEPARTMENTS ===');
-        
-        // localStorage se departments lo
-        const storedDepts = JSON.parse(localStorage.getItem('departments') || '[]');
-        console.log('Found departments in storage:', storedDepts);
-        
-        if (storedDepts.length === 0) {
-          console.log('No departments in storage');
-          return;
-        }
-        
-        // Dropdown find karo - wait karo thoda (modal fully load hone ke liye)
-        setTimeout(function() {
-          // Try multiple ways to find dropdown
-          let dropdown = document.getElementById('employeeDepartmentSelect');
-          
-          if (!dropdown) {
-            const modal = document.getElementById('newEmployeeModal');
-            if (modal) {
-              dropdown = modal.querySelector('select[name="department"]');
-            }
-          }
-          
-          if (!dropdown) {
-            const form = document.getElementById('employee-register-form');
-            if (form) {
-              dropdown = form.querySelector('select[name="department"]');
-            }
-          }
-          
-          if (!dropdown) {
-            dropdown = document.querySelector('select[name="department"]');
-          }
-          
-          if (dropdown) {
-            console.log('✓ Dropdown found! Adding departments...');
-            
-            storedDepts.forEach(function(deptName) {
-              // Check if already exists
-              let exists = false;
-              for (let i = 0; i < dropdown.options.length; i++) {
-                if (dropdown.options[i].value === deptName) {
-                  exists = true;
-                  break;
-                }
-              }
-              
-              if (!exists) {
-                const option = document.createElement('option');
-                option.value = deptName;
-                option.textContent = deptName;
-                dropdown.appendChild(option);
-                console.log('✓ Added:', deptName);
-              }
-            });
-            
-            console.log('Total options:', dropdown.options.length);
-          } else {
-            console.error('✗ Dropdown not found!');
-          }
-        }, 300); // 300ms wait karo modal fully load hone ke liye
-      });
+    if (!dropdown) {
+      const form = document.getElementById('employee-register-form');
+      if (form) {
+        dropdown = form.querySelector('select[name="department"]');
+      }
     }
     
-    // Form submit handler
+    if (!dropdown) {
+      dropdown = document.querySelector('select[name="department"]');
+    }
+    
+    return dropdown;
+  }
+  
+  // REUSABLE FUNCTION: Add department to dropdown
+  function addDepartmentToDropdown(deptName) {
+    const dropdown = getDepartmentDropdown();
+    
+    if (!dropdown) {
+      console.log('Dropdown not found, will add when modal opens');
+      return false;
+    }
+    
+    // Check if already exists
+    for (let i = 0; i < dropdown.options.length; i++) {
+      if (dropdown.options[i].value === deptName) {
+        console.log('Department already in dropdown:', deptName);
+        return true;
+      }
+    }
+    
+    // Create and add option
+    const option = document.createElement('option');
+    option.value = deptName;
+    option.textContent = deptName;
+    
+    // Insert in sorted order (after "Select Department" option)
+    let inserted = false;
+    for (let i = 1; i < dropdown.options.length; i++) {
+      if (dropdown.options[i].value.localeCompare(deptName) > 0) {
+        dropdown.insertBefore(option, dropdown.options[i]);
+        inserted = true;
+        break;
+      }
+    }
+    
+    if (!inserted) {
+      dropdown.appendChild(option);
+    }
+    
+    console.log('✓ Department added to dropdown:', deptName);
+    return true;
+  }
+  
+  // REUSABLE FUNCTION: Load all departments into dropdown
+  function loadAllDepartmentsToDropdown() {
+    console.log('=== LOADING DEPARTMENTS TO DROPDOWN ===');
+    
+    // Try to get dropdown multiple ways
+    let dropdown = document.getElementById('employeeDepartmentSelect');
+    
+    if (!dropdown) {
+      const modal = document.getElementById('newEmployeeModal');
+      if (modal) {
+        dropdown = modal.querySelector('select[name="department"]');
+      }
+    }
+    
+    if (!dropdown) {
+      const form = document.getElementById('employee-register-form');
+      if (form) {
+        dropdown = form.querySelector('select[name="department"]');
+      }
+    }
+    
+    if (!dropdown) {
+      dropdown = document.querySelector('select[name="department"]');
+    }
+    
+    if (!dropdown) {
+      console.log('❌ Dropdown not found! Trying again...');
+      return false;
+    }
+    
+    console.log('✓ Dropdown found:', dropdown);
+    
+    // Load departments from database
+    fetch('/admin/departments', {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrfToken
+      }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      return response.json();
+    })
+    .then(departments => {
+      console.log('✓ Departments received from API:', departments);
+      
+      // Get dropdown again (in case DOM changed)
+      let dropdown = document.getElementById('employeeDepartmentSelect') || 
+                     document.querySelector('#newEmployeeModal select[name="department"]') ||
+                     document.querySelector('#employee-register-form select[name="department"]') ||
+                     document.querySelector('select[name="department"]');
+      
+      if (!dropdown) {
+        console.log('❌ Dropdown not found after API call');
+        return;
+      }
+      
+      console.log('✓ Dropdown found, updating options...');
+      
+      // Clear existing options
+      dropdown.innerHTML = '';
+      
+      // Add default option
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = 'Select Department';
+      defaultOption.style.background = '#1a2332';
+      defaultOption.style.color = '#8b9dc3';
+      dropdown.appendChild(defaultOption);
+      
+      // Check if we have departments
+      if (!departments || departments.length === 0) {
+        console.log('⚠ No departments found in database');
+        console.log('⚠ This means no departments have been created yet.');
+        console.log('⚠ Please create a department first using the "Create Department" button.');
+        // Don't return - still show the dropdown with just "Select Department"
+        return;
+      }
+      
+      console.log('✓ Found', departments.length, 'departments in database');
+      
+      // Sort departments by name
+      departments.sort((a, b) => a.name.localeCompare(b.name));
+      
+      // Add departments from database
+      departments.forEach(function(dept) {
+        const option = document.createElement('option');
+        option.value = dept.name;
+        option.textContent = dept.name;
+        option.style.background = '#1a2332';
+        option.style.color = '#fff';
+        dropdown.appendChild(option);
+        console.log('✓ Added option:', dept.name);
+      });
+      
+      console.log('✅ All departments loaded. Total options:', dropdown.options.length);
+      return true;
+    })
+    .catch(error => {
+      console.error('❌ Error loading departments:', error);
+      alert('Error loading departments. Please refresh the page.');
+      return false;
+    });
+  }
+  
+  // Load departments from database when Employee Modal opens
+  const newEmployeeModal = document.getElementById('newEmployeeModal');
+  if (newEmployeeModal) {
+    newEmployeeModal.addEventListener('shown.bs.modal', function() {
+      console.log('=== EMPLOYEE MODAL OPENED - LOADING DEPARTMENTS ===');
+      
+      // Wait a bit for modal to fully render, then load departments
+      setTimeout(function() {
+        loadAllDepartmentsToDropdown();
+      }, 300);
+      
+      // Also try after a longer delay in case modal takes time
+      setTimeout(function() {
+        loadAllDepartmentsToDropdown();
+      }, 800);
+    });
+  }
+  
+  // Also load when modal is about to show (before it's fully visible)
+  if (newEmployeeModal) {
+    newEmployeeModal.addEventListener('show.bs.modal', function() {
+      console.log('=== EMPLOYEE MODAL SHOWING - PREPARING DEPARTMENTS ===');
+      // Pre-load departments
+      setTimeout(function() {
+        loadAllDepartmentsToDropdown();
+      }, 100);
+    });
+  }
+    
+    // Form submit handler for department creation
     document.addEventListener('submit', function(e) {
       if (e.target.id === 'createDepartmentForm') {
         e.preventDefault();
         
-        // Department name input se value lo
-        const nameInput = e.target.querySelector('input[name="department_name"]');
-        if (!nameInput) {
-          alert('Department name field not found!');
-          return;
+        const form = e.target;
+        const formData = new FormData(form);
+        
+        // Get submit button and show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Create';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = 'Creating...';
         }
         
-        const deptName = nameInput.value.trim();
-        if (!deptName) {
-          alert('Please enter department name!');
-          return;
-        }
+        // Save to database
+        console.log('=== CREATING DEPARTMENT ===');
+        console.log('Form Data:', formData);
         
-        // Container dhoondo (Teams ke top par, Create Department button ke left)
-        const container = document.getElementById('departmentButtonsContainer');
-        if (!container) {
-          alert('Container not found!');
-          return;
-        }
-        
-        // Check duplicate
-        if (container.querySelector(`[data-dept="${deptName}"]`)) {
-          alert('Department already exists!');
-          return;
-        }
-        
-        // BUTTON BANAO - Simple
-        const newButton = document.createElement('button');
-        newButton.type = 'button';
-        newButton.className = 'btn btn-outline-secondary';
-        newButton.setAttribute('data-dept', deptName);
-        newButton.textContent = deptName;
-        newButton.style.marginRight = '8px';
-        
-        // Container me ADD KARO
-        container.appendChild(newButton);
-        console.log('Button added to container');
-        
-        // STEP 1: localStorage me department store karo (YEH ZAROORI HAI)
-        let depts = JSON.parse(localStorage.getItem('departments') || '[]');
-        if (!depts.includes(deptName)) {
-          depts.push(deptName);
-          localStorage.setItem('departments', JSON.stringify(depts));
-          console.log('✓✓✓ STORED in localStorage:', deptName);
-          console.log('All departments:', depts);
-        } else {
-          console.log('Already in storage');
-        }
-        
-        // STEP 2: Dropdown me add karne ki koshish (agar available ho)
-        setTimeout(function() {
-          const dropdown = document.querySelector('#employeeDepartmentSelect') || 
-                          document.querySelector('#newEmployeeModal select[name="department"]') ||
-                          document.querySelector('#employee-register-form select[name="department"]') ||
-                          document.querySelector('select[name="department"]');
-          
-          if (dropdown) {
-            let exists = false;
-            for (let i = 0; i < dropdown.options.length; i++) {
-              if (dropdown.options[i].value === deptName) {
-                exists = true;
-                break;
+        fetch('/admin/departments', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': csrfToken,
+            'Accept': 'application/json'
+          },
+          body: formData
+        })
+        .then(response => {
+          console.log('Response status:', response.status);
+          if (!response.ok) {
+            return response.json().then(err => {
+              throw new Error(err.message || 'Failed to create department');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Response data:', data);
+          if (data.success) {
+            const deptName = data.department.name;
+            console.log('✅ Department created successfully:', deptName);
+            
+            // STEP 1: Add button to container (for filtering)
+            const container = document.getElementById('departmentButtonsContainer');
+            if (container && !container.querySelector(`[data-dept="${deptName}"]`)) {
+              const newButton = document.createElement('button');
+              newButton.type = 'button';
+              newButton.className = 'btn btn-outline-secondary';
+              newButton.setAttribute('data-dept', deptName);
+              newButton.textContent = deptName;
+              newButton.style.marginRight = '8px';
+              container.appendChild(newButton);
+              console.log('✓ Button added to container:', deptName);
+            }
+            
+            // STEP 2: Add department to dropdown - SIMPLE & RELIABLE METHOD
+            console.log('=== ADDING DEPARTMENT TO DROPDOWN ===');
+            console.log('Department Name:', deptName);
+            
+            // Function to add department to dropdown
+            function addToDropdown() {
+              // Find dropdown
+              const dropdown = document.getElementById('employeeDepartmentSelect') || 
+                              document.querySelector('#newEmployeeModal select[name="department"]') ||
+                              document.querySelector('#employee-register-form select[name="department"]') ||
+                              document.querySelector('select[name="department"]');
+              
+              if (dropdown) {
+                console.log('✓ Dropdown found!');
+                
+                // Check if already exists
+                let exists = false;
+                for (let i = 0; i < dropdown.options.length; i++) {
+                  if (dropdown.options[i].value === deptName) {
+                    exists = true;
+                    console.log('Department already in dropdown');
+                    return true;
+                  }
+                }
+                
+                // Add if not exists
+                if (!exists) {
+                  const option = document.createElement('option');
+                  option.value = deptName;
+                  option.textContent = deptName;
+                  option.style.background = '#1a2332';
+                  option.style.color = '#fff';
+                  
+                  // Add in sorted order
+                  let inserted = false;
+                  for (let i = 1; i < dropdown.options.length; i++) {
+                    if (dropdown.options[i].value.localeCompare(deptName) > 0) {
+                      dropdown.insertBefore(option, dropdown.options[i]);
+                      inserted = true;
+                      break;
+                    }
+                  }
+                  if (!inserted) {
+                    dropdown.appendChild(option);
+                  }
+                  console.log('✅ Department added to dropdown:', deptName);
+                  return true;
+                }
+                return true;
+              } else {
+                console.log('⚠ Dropdown not found yet');
+                return false;
               }
             }
             
-            if (!exists) {
-              const option = document.createElement('option');
-              option.value = deptName;
-              option.textContent = deptName;
-              dropdown.appendChild(option);
-              console.log('✓ Added to dropdown immediately');
+            // Try to add immediately
+            addToDropdown();
+            
+            // Reload ALL departments from database (MOST RELIABLE METHOD)
+            // This ensures the new department is definitely there
+            setTimeout(() => {
+              console.log('🔄 Reloading ALL departments from database...');
+              loadAllDepartmentsToDropdown();
+            }, 300);
+            
+            // Also reload when Employee modal opens
+            const employeeModal = document.getElementById('newEmployeeModal');
+            if (employeeModal) {
+              const onceReload = function() {
+                console.log('🔄 Employee modal opened, reloading departments...');
+                loadAllDepartmentsToDropdown();
+                employeeModal.removeEventListener('shown.bs.modal', onceReload);
+              };
+              employeeModal.addEventListener('shown.bs.modal', onceReload);
             }
+            
+            // Success message
+            alert('Department "' + deptName + '" created successfully!\n\nYou can now select it from the dropdown in the registration form.');
+            form.reset();
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createDepartmentModal'));
+            if (modal) modal.hide();
+          } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
           }
-        }, 500);
-        
-        // Success
-        alert('Department "' + deptName + '" created!');
-        e.target.reset();
-        
-        // Modal close
-        const modal = bootstrap.Modal.getInstance(document.getElementById('createDepartmentModal'));
-        if (modal) modal.hide();
+        })
+        .catch(error => {
+          console.error('❌ Error creating department:', error);
+          console.error('Error details:', error.message);
+          alert('Error creating department: ' + error.message + '\n\nPlease check browser console for details.');
+        })
+        .finally(() => {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+        });
       }
     });
-  });
-      
-      // Uncomment below for actual backend integration:
-      /*
+    
+    // Load existing departments on page load for buttons
+    function loadDepartmentsForButtons() {
       fetch('/admin/departments', {
-        method: 'POST',
+        method: 'GET',
         headers: {
-          'X-CSRF-TOKEN': csrfToken,
-          'Accept': 'application/json'
-        },
-        body: formData
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        }
       })
       .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          alert('Department created successfully!');
-          createDeptForm.reset();
-          const modal = bootstrap.Modal.getInstance(document.getElementById('createDepartmentModal'));
-          if (modal) modal.hide();
-        } else {
-          alert('Error: ' + (data.message || 'Unknown error'));
+      .then(departments => {
+        const container = document.getElementById('departmentButtonsContainer');
+        if (container && departments.length > 0) {
+          departments.forEach(function(dept) {
+            if (!container.querySelector(`[data-dept="${dept.name}"]`)) {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'btn btn-outline-secondary';
+              button.setAttribute('data-dept', dept.name);
+              button.textContent = dept.name;
+              button.style.marginRight = '8px';
+              container.appendChild(button);
+            }
+          });
         }
       })
       .catch(error => {
-        console.error('Error:', error);
-        alert('Error creating department. Please try again.');
-      })
-      .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnText;
+        console.error('Error loading departments:', error);
       });
-      */
-    });
-  }
+    }
+    
+    // Load departments on page load
+    loadDepartmentsForButtons();
+  });
 });
 
   // REMOVED: Duplicate code that was cloning inputs and breaking typing

@@ -23,10 +23,14 @@ class User extends Authenticatable
         'email',
         'password',
         'phone',
+        'contact_number', // Database column
         'company_role',
         'department',
+        'dept_name', // Database column
         'role_title',
+        'role', // Database column
         'shifting_time',
+        'shift_hour', // Database column
         'profile_pic',
         'role_id',
     ];

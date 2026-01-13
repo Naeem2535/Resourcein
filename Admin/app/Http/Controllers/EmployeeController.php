@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Department;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class EmployeeController extends Controller
 {
@@ -14,8 +16,33 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        // Get all users/employees from database
-        $employees = User::orderBy('id', 'desc')->get();
+        // Get all users/employees from database using DB::table to ensure we get all data
+        try {
+            $employees = DB::table('users')
+                ->orderBy('id', 'desc')
+                ->get()
+                ->map(function($user) {
+                    // Convert stdClass to array for easier access in view
+                    return (object) [
+                        'id' => $user->id,
+                        'name' => $user->name ?? null,
+                        'email' => $user->email ?? null,
+                        'phone' => $user->phone ?? null,
+                        'contact_number' => $user->contact_number ?? null,
+                        'department' => $user->department ?? null,
+                        'dept_name' => $user->dept_name ?? null,
+                        'role_title' => $user->role_title ?? null,
+                        'role' => $user->role ?? null,
+                        'shifting_time' => $user->shifting_time ?? null,
+                        'shift_hour' => $user->shift_hour ?? null,
+                        'company_role' => $user->company_role ?? null,
+                        'profile_pic' => $user->profile_pic ?? null,
+                    ];
+                });
+        } catch (\Exception $e) {
+            \Log::error('Error fetching employees: ' . $e->getMessage());
+            $employees = collect([]);
+        }
         
         // Debug: Log employee count and data
         \Log::info('Total employees in index: ' . $employees->count());
@@ -31,12 +58,20 @@ class EmployeeController extends Controller
             $roles = collect([]);
         }
         
+        // Get departments
+        try {
+            $departments = Department::orderBy('name', 'asc')->get();
+        } catch (\Exception $e) {
+            $departments = collect([]);
+        }
+        
         // Pass employees to view - ensure it's always a collection
         $employees = $employees ?? collect([]);
         
         return view('admin.employees', [
             'employees' => $employees,
-            'roles' => $roles
+            'roles' => $roles,
+            'departments' => $departments
         ]);
     }
 
@@ -74,16 +109,53 @@ class EmployeeController extends Controller
             // Hash password
             $validated['password'] = bcrypt($validated['password']);
 
-            $employee = User::create($validated);
+            // DIRECT FIX: Use DB::table to ensure data saves to database
+            // Database columns: dept_name, role, contact_number, shift_hour
+            // Form fields: department, role_title, phone, shifting_time
             
-            // Refresh employee to get all attributes
-            $employee->refresh();
+            $insertData = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'dept_name' => $validated['department'] ?? null,
+                'role' => $validated['role_title'] ?? null,
+                'contact_number' => $validated['phone'] ?? null,
+                'shift_hour' => $validated['shifting_time'] ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
             
-            // Log for debugging
-            \Log::info('Employee created successfully', ['employee_id' => $employee->id, 'name' => $employee->name]);
+            // Add profile_pic if uploaded
+            if (isset($validated['profile_pic'])) {
+                $insertData['profile_pic'] = $validated['profile_pic'];
+            }
+
+            // Log employee data before creating
+            \Log::info('Creating employee with data:', $insertData);
             
-            // Redirect back to employees list page
-            return redirect()->route('admin.employees.index')->with('success', 'Employee created successfully');
+            try {
+                // Use DB::table to directly insert - this will definitely work
+                $employeeId = DB::table('users')->insertGetId($insertData);
+                
+                // Log for debugging
+                \Log::info('Employee created successfully', [
+                    'employee_id' => $employeeId, 
+                    'name' => $insertData['name'],
+                    'email' => $insertData['email']
+                ]);
+                
+                // Redirect back to employees list page
+                return redirect()->route('admin.employees')->with('success', 'Employee created successfully');
+            } catch (\Illuminate\Database\QueryException $dbException) {
+                \Log::error('Database error creating employee: ' . $dbException->getMessage(), [
+                    'sql' => $dbException->getSql(),
+                    'bindings' => $dbException->getBindings(),
+                    'trace' => $dbException->getTraceAsString()
+                ]);
+                return redirect()->back()
+                    ->with('error', 'Database error: ' . $dbException->getMessage())
+                    ->withInput();
+            }
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Validation failed', ['errors' => $e->errors()]);
             return redirect()->back()
@@ -91,6 +163,8 @@ class EmployeeController extends Controller
                 ->withInput();
         } catch (\Exception $e) {
             \Log::error('Error creating employee: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
             ]);
             return redirect()->back()
@@ -138,7 +212,7 @@ class EmployeeController extends Controller
         $employee->update($validated);
 
         // Redirect back to employees list page
-        return redirect()->route('admin.employees.index')->with('success', 'Employee updated successfully');
+        return redirect()->route('admin.employees')->with('success', 'Employee updated successfully');
     }
 
     /**
