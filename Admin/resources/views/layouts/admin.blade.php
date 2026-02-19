@@ -634,7 +634,48 @@ form {
                     <span class="sidebar-icon">👥</span>
                     <span class="sidebar-label">People</span>
                 </a>
-                <a class="sidebar-link" href="#" id="openPayrollSidebar">
+                <a class="sidebar-link" href="#" id="openPayrollSidebar" onclick="
+                    event.preventDefault(); 
+                    event.stopPropagation(); 
+                    console.log('🔵 Payslips button clicked!');
+                    var panel = document.getElementById('payrollSidebar');
+                    var overlay = document.getElementById('payrollOverlay');
+                    console.log('Elements:', {panel: panel !== null, overlay: overlay !== null});
+                    if(panel && overlay) {
+                        var isOpen = panel.classList.contains('open');
+                        console.log('Current state:', isOpen ? 'OPEN' : 'CLOSED');
+                        if(isOpen) {
+                            panel.classList.remove('open');
+                            overlay.classList.remove('show');
+                            overlay.style.display = 'none';
+                            console.log('✅ Closed');
+                        } else {
+                            panel.classList.add('open');
+                            overlay.classList.add('show');
+                            overlay.style.display = 'block';
+                            panel.style.transform = 'translateX(0)';
+                            panel.style.opacity = '1';
+                            panel.style.pointerEvents = 'auto';
+                            console.log('✅ Opened');
+                            setTimeout(function() {
+                                console.log('Calling loadPayslipUsers...');
+                                console.log('Function available:', typeof loadPayslipUsers);
+                                console.log('Window function:', typeof window.loadPayslipUsers);
+                                if(typeof loadPayslipUsers === 'function') {
+                                    loadPayslipUsers();
+                                } else if(typeof window.loadPayslipUsers === 'function') {
+                                    window.loadPayslipUsers();
+                                } else {
+                                    console.error('loadPayslipUsers function not found!');
+                                    alert('Function not loaded. Please refresh page.');
+                                }
+                            }, 100);
+                        }
+                    } else {
+                        alert('Payroll sidebar not found. Please refresh page.');
+                    }
+                    return false;
+                ">
                     <span class="sidebar-icon">💸</span>
                     <span class="sidebar-label">Payslips</span>
                 </a>
@@ -974,8 +1015,18 @@ function openLoanAdvancePanel() {
                             <path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6V11a6 6 0 10-12 0v5l-1 1v1h16v-1l-1-1z"/>
                         </svg>
                     </span>
-                    <span class="nav-profile" style="display:inline-flex;align-items:center">
+                    <span class="nav-profile" style="display:inline-flex;align-items:center;gap:8px;">
+                        @auth
+                            <span class="fw-bold text-primary" style="font-size:0.95rem;">{{ auth()->user()->name ?? 'Admin' }}</span>
+                            @if(auth()->user()->profile_pic)
+                                <img src="/{{ auth()->user()->profile_pic }}" style="width:34px;height:34px;object-fit:cover;border-radius:50%;" alt="profile" />
+                            @else
                         <img src="https://randomuser.me/api/portraits/men/12.jpg" style="width:34px;height:34px;object-fit:cover;border-radius:50%;" alt="profile" />
+                            @endif
+                        @else
+                            <span class="fw-bold text-primary" style="font-size:0.95rem;">Admin</span>
+                            <img src="https://randomuser.me/api/portraits/men/12.jpg" style="width:34px;height:34px;object-fit:cover;border-radius:50%;" alt="profile" />
+                        @endauth
                     </span>
                 </div>
             </div>
@@ -993,6 +1044,342 @@ function openLoanAdvancePanel() {
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+// ============================================
+// OPEN SALARY FORM FUNCTION - DEFINED FIRST (BEFORE EVERYTHING)
+// ============================================
+window.openSalaryForm = function(employeeId, employeeName) {
+    console.log('=== OPENING SALARY FORM ===');
+    console.log('Employee ID:', employeeId);
+    console.log('Employee Name:', employeeName);
+    
+    // Validate inputs
+    if (!employeeId || !employeeName || employeeName === 'Unknown') {
+        console.error('Invalid employee data:', { employeeId, employeeName });
+        alert('Error: Invalid employee data. Please try again.');
+        return;
+    }
+    
+    window.currentPayslipEmployee = { id: employeeId, name: employeeName };
+    
+    // Fill basic form fields
+    const nameInput = document.getElementById('salaryEmployeeName');
+    const idInput = document.getElementById('salaryEmployeeId');
+    const idDisplayInput = document.getElementById('salaryEmployeeIdDisplay');
+    
+    console.log('Filling form fields...');
+    if (nameInput) {
+        nameInput.value = employeeName || '';
+        console.log('Name filled:', nameInput.value);
+    } else {
+        console.error('Name input not found!');
+    }
+    
+    if (idInput) {
+        idInput.value = employeeId || '';
+        console.log('ID filled:', idInput.value);
+    } else {
+        console.error('ID input not found!');
+    }
+    
+    if (idDisplayInput) {
+        idDisplayInput.value = employeeId || '';
+        console.log('ID Display filled:', idDisplayInput.value);
+    }
+    
+    // Set current month as default pay period
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth(); // 0-11
+    const monthNames = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    
+    // Update payslip month/year display
+    const payslipMonthYear = document.getElementById('payslipMonthYear');
+    if (payslipMonthYear) {
+        payslipMonthYear.textContent = `${monthNames[month]} ${year}`;
+    }
+    
+    // Set pay period display
+    const payPeriodDisplay = document.getElementById('payPeriodDisplay');
+    if (payPeriodDisplay) {
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const formatDate = (date) => {
+            const d = String(date.getDate()).padStart(2, '0');
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const y = date.getFullYear();
+            return `${d}/${m}/${y}`;
+        };
+        payPeriodDisplay.value = `${formatDate(firstDay)} to ${formatDate(lastDay)}`;
+    }
+    
+    // Try to get employee details from table first
+    const employeeRow = document.querySelector(`[data-employee-id="${employeeId}"]`);
+    if (employeeRow) {
+        const cells = employeeRow.querySelectorAll('td');
+        if (cells.length >= 6) {
+            const deptCell = cells[4];
+            const roleCell = cells[5];
+            
+            if (deptCell) {
+                const deptInput = document.getElementById('salaryDepartment');
+                if (deptInput) deptInput.value = deptCell.textContent.trim();
+            }
+            
+            if (roleCell) {
+                const roleInput = document.getElementById('salaryDesignation');
+                if (roleInput) roleInput.value = roleCell.textContent.trim();
+            }
+        }
+    } else {
+        // If not in table, fetch from database via API
+        fetch(`/admin/employees/${employeeId}/data`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.employee) {
+                const emp = data.employee;
+                const deptInput = document.getElementById('salaryDepartment');
+                const roleInput = document.getElementById('salaryDesignation');
+                
+                if (deptInput && emp.department) {
+                    deptInput.value = emp.department;
+                }
+                if (roleInput && emp.role_title) {
+                    roleInput.value = emp.role_title;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching employee data:', error);
+        });
+    }
+    
+    // Show salary form modal
+    console.log('=== OPENING SALARY FORM MODAL ===');
+    const salaryModalElement = document.getElementById('salaryFormModal');
+    
+    if (!salaryModalElement) {
+        console.error('❌ Salary form modal element not found!');
+        alert('Salary form modal not found. Please refresh the page.');
+        return;
+    }
+    
+    console.log('✅ Modal element found, opening...');
+    
+    // Close payroll sidebar FIRST
+    console.log('Closing payroll sidebar...');
+    const payrollPanel = document.getElementById('payrollSidebar');
+    const payrollOverlay = document.getElementById('payrollOverlay');
+    if (payrollPanel && payrollOverlay) {
+        payrollPanel.classList.remove('open');
+        payrollOverlay.classList.remove('show');
+        setTimeout(() => {
+            payrollOverlay.style.display = 'none';
+        }, 200);
+        console.log('✅ Payroll sidebar closed');
+    }
+    
+    // Close sidebar immediately
+    if (payrollPanel) {
+        payrollPanel.classList.remove('open');
+    }
+    if (payrollOverlay) {
+        payrollOverlay.classList.remove('show');
+        payrollOverlay.style.display = 'none';
+    }
+    
+    // Open modal immediately - MULTIPLE METHODS TO ENSURE IT OPENS
+    console.log('Attempting to open modal...');
+    
+    // Method 1: Try Bootstrap first
+    setTimeout(() => {
+        let modalOpened = false;
+        
+        // Try Bootstrap Modal
+        try {
+            if (typeof bootstrap !== 'undefined' || typeof window.bootstrap !== 'undefined') {
+                const Bootstrap = window.bootstrap || bootstrap;
+                let modal = Bootstrap.Modal.getInstance(salaryModalElement);
+                if (!modal) {
+                    modal = new Bootstrap.Modal(salaryModalElement, {
+                        backdrop: true,
+                        keyboard: true
+                    });
+                }
+                modal.show();
+                modalOpened = true;
+                console.log('✅ Modal opened via Bootstrap');
+            }
+        } catch (error) {
+            console.log('Bootstrap method failed:', error.message);
+        }
+        
+        // Method 2: Direct DOM manipulation (if Bootstrap failed)
+        if (!modalOpened) {
+            console.log('Using direct DOM method...');
+            salaryModalElement.style.display = 'block';
+            salaryModalElement.classList.add('show');
+            salaryModalElement.setAttribute('aria-hidden', 'false');
+            salaryModalElement.setAttribute('aria-modal', 'true');
+            document.body.classList.add('modal-open');
+            document.body.style.overflow = 'hidden';
+            document.body.style.paddingRight = '0px';
+            
+            // Remove any existing backdrop first
+            const existingBackdrop = document.querySelector('.modal-backdrop');
+            if (existingBackdrop) {
+                existingBackdrop.remove();
+            }
+            
+            // Add backdrop
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop fade show';
+            backdrop.style.zIndex = '1040';
+            document.body.appendChild(backdrop);
+            
+            console.log('✅ Modal opened via direct method');
+        }
+        
+        // Method 3: Force visibility after a short delay
+        setTimeout(() => {
+            if (!salaryModalElement.classList.contains('show')) {
+                console.log('Forcing modal visibility...');
+                salaryModalElement.style.display = 'block';
+                salaryModalElement.classList.add('show');
+                salaryModalElement.style.opacity = '1';
+                salaryModalElement.style.visibility = 'visible';
+            }
+            
+            // Scroll to top of modal
+            salaryModalElement.scrollTop = 0;
+            
+            console.log('✅ Modal should be fully visible now');
+            console.log('Modal classes:', salaryModalElement.className);
+            console.log('Modal display:', window.getComputedStyle(salaryModalElement).display);
+        }, 100);
+    }, 50);
+};
+
+console.log('✅✅✅ window.openSalaryForm function defined at SCRIPT START:', typeof window.openSalaryForm);
+
+// ============================================
+// PAYROLL SIDEBAR FUNCTION - DEFINED FIRST
+// ============================================
+window.togglePayrollSidebar = function() {
+  console.log('🔵🔵🔵 togglePayrollSidebar function called!');
+  
+  try {
+    const payrollPanel = document.getElementById('payrollSidebar');
+    const payrollOverlay = document.getElementById('payrollOverlay');
+    
+    console.log('Elements check:', {
+      panel: payrollPanel !== null,
+      overlay: payrollOverlay !== null,
+      panelElement: payrollPanel,
+      overlayElement: payrollOverlay
+    });
+    
+    if(!payrollPanel) {
+      console.error('❌ payrollSidebar element NOT FOUND!');
+      alert('Payroll sidebar panel not found. Please refresh the page.');
+      return;
+    }
+    
+    if(!payrollOverlay) {
+      console.error('❌ payrollOverlay element NOT FOUND!');
+      alert('Payroll overlay not found. Please refresh the page.');
+      return;
+    }
+    
+    const isOpen = payrollPanel.classList.contains('open');
+    console.log('Current state:', isOpen ? 'OPEN' : 'CLOSED');
+    console.log('Panel classes:', payrollPanel.className);
+    console.log('Overlay display:', payrollOverlay.style.display);
+    
+    if(isOpen) {
+      // Close sidebar
+      console.log('🔴 Closing sidebar...');
+      payrollPanel.classList.remove('open');
+      payrollOverlay.classList.remove('show');
+      payrollOverlay.style.display = 'none';
+      console.log('✅ Sidebar closed');
+      console.log('Panel classes after close:', payrollPanel.className);
+    } else {
+      // Open sidebar
+      console.log('🟢 Opening sidebar...');
+      
+      // Force open with direct style manipulation
+      payrollPanel.classList.add('open');
+      payrollOverlay.classList.add('show');
+      payrollOverlay.style.display = 'block';
+      
+      // Force styles directly
+      payrollPanel.style.transform = 'translateX(0)';
+      payrollPanel.style.opacity = '1';
+      payrollPanel.style.pointerEvents = 'auto';
+      
+      console.log('✅ Sidebar opened');
+      console.log('Panel classes after open:', payrollPanel.className);
+      console.log('Panel styles:', {
+        transform: payrollPanel.style.transform,
+        opacity: payrollPanel.style.opacity,
+        display: payrollPanel.style.display
+      });
+      
+      // Load users after opening
+      setTimeout(() => {
+        if (payrollPanel.classList.contains('open')) {
+          console.log('Loading payslip users...');
+          if (typeof loadPayslipUsers === 'function') {
+            loadPayslipUsers();
+          } else {
+            console.error('loadPayslipUsers function not found!');
+          }
+        }
+      }, 100);
+    }
+  } catch(error) {
+    console.error('❌ Error in togglePayrollSidebar:', error);
+    alert('Error opening payroll sidebar: ' + error.message);
+  }
+};
+
+console.log('✅ togglePayrollSidebar function defined at script start:', typeof window.togglePayrollSidebar);
+console.log('Function test:', window.togglePayrollSidebar);
+
+// Test function immediately when DOM is ready
+function testPayrollElements() {
+  const testPanel = document.getElementById('payrollSidebar');
+  const testOverlay = document.getElementById('payrollOverlay');
+  const testButton = document.getElementById('openPayrollSidebar');
+  console.log('🔍 Payroll elements check:', {
+    panel: testPanel !== null,
+    overlay: testOverlay !== null,
+    button: testButton !== null,
+    panelElement: testPanel,
+    overlayElement: testOverlay,
+    buttonElement: testButton
+  });
+  
+  if (testButton) {
+    console.log('Button onclick attribute:', testButton.getAttribute('onclick'));
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', testPayrollElements);
+} else {
+  testPayrollElements();
+}
+
+// Also test after a delay
+setTimeout(testPayrollElements, 1000);
+
 // Utility close for all overlays
 function closeAllPanels(except) {
   if (!except || except !== 'report') { try {document.getElementById('reportSidebar').classList.remove('open');} catch{} try {document.getElementById('reportOverlay').style.display='none'; document.getElementById('reportOverlay').classList.remove('show');} catch{} }
@@ -1372,68 +1759,153 @@ function openReportGeneratorForm(reportType = '') {
     }
   });
 }
-// Payroll sidebar toggle - id only, no querySelector:
-const payrollBtn = document.getElementById('openPayrollSidebar');
-const payrollPanel = document.getElementById('payrollSidebar');
-const payrollOverlay = document.getElementById('payrollOverlay');
-if(payrollBtn && payrollPanel && payrollOverlay) {
-  payrollBtn.onclick = function(e) {
-    e.preventDefault();
-    const isOpen = payrollPanel.classList.contains('open');
-    if(isOpen) {
-      payrollPanel.classList.remove('open');
-      payrollOverlay.classList.remove('show');
-      setTimeout(()=>{payrollOverlay.style.display='none';},200);
-    } else {
-      payrollPanel.classList.add('open');
-      payrollOverlay.classList.add('show');
-      payrollOverlay.style.display='block';
-    }
-  };
-  payrollOverlay.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
-  const payrollCloseBtn = payrollPanel.querySelector('button');
-  if(payrollCloseBtn) payrollCloseBtn.onclick = () => { payrollPanel.classList.remove('open'); payrollOverlay.classList.remove('show'); setTimeout(()=>{payrollOverlay.style.display='none';},200); };
-  
-  // Load users when payroll sidebar opens
-  payrollBtn.addEventListener('click', function() {
-    setTimeout(() => {
-      if (payrollPanel.classList.contains('open')) {
-        loadPayslipUsers();
-      }
-    }, 100);
-  });
-}
+// Function already defined at script start - no need to redefine
 
-// Function to toggle payroll sidebar
-function togglePayrollSidebar() {
+// Payroll sidebar toggle - id only, no querySelector:
+// Payroll Sidebar Toggle - ULTRA SIMPLE AND DIRECT
+// Run when DOM is ready
+function initPayrollSidebar() {
+  const payrollBtn = document.getElementById('openPayrollSidebar');
   const payrollPanel = document.getElementById('payrollSidebar');
   const payrollOverlay = document.getElementById('payrollOverlay');
-  if(payrollPanel && payrollOverlay) {
-    const isOpen = payrollPanel.classList.contains('open');
-    if(isOpen) {
+
+  console.log('🔍 Checking payroll elements:', {
+    button: payrollBtn !== null,
+    panel: payrollPanel !== null,
+    overlay: payrollOverlay !== null
+  });
+
+  if(payrollBtn && payrollPanel && payrollOverlay) {
+    console.log('✅ All payroll elements found, attaching handlers...');
+    
+    // Remove any existing handlers first
+    payrollBtn.onclick = null;
+    payrollOverlay.onclick = null;
+    
+    // Primary click handler
+    payrollBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🔵 Payroll button clicked!');
+      
+      const isOpen = payrollPanel.classList.contains('open');
+      console.log('Current state:', isOpen ? 'OPEN' : 'CLOSED');
+      
+      if(isOpen) {
+        // Close sidebar
+        payrollPanel.classList.remove('open');
+        payrollOverlay.classList.remove('show');
+        setTimeout(()=>{
+          payrollOverlay.style.display='none';
+        }, 200);
+        console.log('✅ Sidebar closed');
+      } else {
+        // Open sidebar
+        console.log('Opening sidebar...');
+        payrollPanel.classList.add('open');
+        payrollOverlay.classList.add('show');
+        payrollOverlay.style.display='block';
+        console.log('✅ Sidebar opened');
+        
+        // Load users after opening
+        setTimeout(() => {
+          if (payrollPanel.classList.contains('open')) {
+            console.log('Loading payslip users...');
+            loadPayslipUsers();
+          }
+        }, 100);
+      }
+    };
+    
+    // Overlay click to close
+    payrollOverlay.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🔵 Overlay clicked, closing sidebar...');
       payrollPanel.classList.remove('open');
       payrollOverlay.classList.remove('show');
-      setTimeout(()=>{payrollOverlay.style.display='none';},200);
-    } else {
-      payrollPanel.classList.add('open');
-      payrollOverlay.classList.add('show');
-      payrollOverlay.style.display='block';
-      setTimeout(() => loadPayslipUsers(), 100);
+      setTimeout(()=>{
+        payrollOverlay.style.display='none';
+      }, 200);
+    };
+    
+    // Close button handler
+    const payrollCloseBtn = payrollPanel.querySelector('button[onclick*="togglePayrollSidebar"]');
+    if(payrollCloseBtn) {
+      payrollCloseBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🔵 Close button clicked');
+        payrollPanel.classList.remove('open');
+        payrollOverlay.classList.remove('show');
+        setTimeout(()=>{
+          payrollOverlay.style.display='none';
+        }, 200);
+      };
     }
+    
+    // Also add event listener as backup
+    payrollBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🔵 Event listener triggered (backup)');
+      const isOpen = payrollPanel.classList.contains('open');
+      if(!isOpen) {
+        setTimeout(() => {
+          if (payrollPanel.classList.contains('open')) {
+            loadPayslipUsers();
+          }
+        }, 100);
+      }
+    });
+    
+    console.log('✅ Payroll handlers attached successfully!');
+  } else {
+    console.error('❌ Payroll elements not found!', {
+      button: payrollBtn,
+      panel: payrollPanel,
+      overlay: payrollOverlay
+    });
   }
 }
 
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPayrollSidebar);
+} else {
+  // DOM is already ready
+  initPayrollSidebar();
+}
+
+// Also try after a short delay as backup
+setTimeout(initPayrollSidebar, 500);
+
+// Function already defined at script start (line 1009) - no need to redefine
+
+// Define openSalaryForm function FIRST before it's used
+// Define openSalaryForm function - NO IIFE, directly on window
+// Function already defined at script start (line ~1050) - no need to redefine
+// This prevents duplicate definition errors
+
 // Load users for payslip sidebar
 function loadPayslipUsers() {
+  console.log('🔵🔵🔵 loadPayslipUsers function called!');
   const userListContainer = document.getElementById('payslipUserList');
-  if (!userListContainer) return;
   
+  if (!userListContainer) {
+    console.error('❌ payslipUserList container not found!');
+    return;
+  }
+  
+  console.log('✅ Container found, loading users...');
   userListContainer.innerHTML = '<div class="text-center py-4 text-muted">Loading users...</div>';
   
   // Try to get employees from current page first
   const currentPageEmployees = document.querySelectorAll('#employee-table-body [data-employee-id]');
+  console.log('Current page employees found:', currentPageEmployees.length);
   
   if (currentPageEmployees.length > 0) {
+    console.log('✅ Using current page employees');
     let userListHTML = '';
     currentPageEmployees.forEach(emp => {
       const empId = emp.getAttribute('data-employee-id');
@@ -1442,103 +1914,234 @@ function loadPayslipUsers() {
       const safeName = empName.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ').trim();
       
       userListHTML += `
-        <div class="payslip-user-item" data-employee-id="${empId}" style="padding: 12px; margin-bottom: 8px; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: all 0.2s;" 
+        <div class="payslip-user-item" data-employee-id="${empId}" data-employee-name="${safeName}" 
+             style="padding: 12px; margin-bottom: 8px; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: all 0.2s;" 
              onmouseover="this.style.background='#edeaff';" 
-             onmouseout="this.style.background='#f8f9fa';"
-             onclick="openSalaryForm(${empId}, '${safeName}')">
+             onmouseout="this.style.background='#f8f9fa';">
           <div class="fw-bold" style="color: #333; font-size: 14px;">${empName}</div>
         </div>
       `;
     });
     
     userListContainer.innerHTML = userListHTML;
+    
+    // Add click event listeners to all items
+    userListContainer.querySelectorAll('.payslip-user-item').forEach(item => {
+      item.style.cursor = 'pointer';
+      
+        // Add click event listener (primary method)
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const empId = this.getAttribute('data-employee-id');
+          const empName = this.getAttribute('data-employee-name') || this.querySelector('.fw-bold')?.textContent.trim() || 'Unknown';
+          
+          console.log('🔵🔵🔵 Click event listener triggered:', { empId, empName });
+          console.log('Function check:', typeof window.openSalaryForm);
+          console.log('Function in window:', 'openSalaryForm' in window);
+          
+          if (!empId) {
+            alert('Employee ID not found!');
+            return;
+          }
+          
+          // Try multiple ways to call the function
+          if (window.openSalaryForm && typeof window.openSalaryForm === 'function') {
+            console.log('✅✅✅ Calling window.openSalaryForm...');
+            try {
+              window.openSalaryForm(empId, empName);
+            } catch (error) {
+              console.error('❌ Error calling openSalaryForm:', error);
+              alert('Error opening form: ' + error.message);
+            }
+          } else {
+            console.error('❌❌❌ window.openSalaryForm function not found!');
+            console.error('Available functions:', Object.keys(window).filter(k => k.includes('Salary') || k.includes('salary')));
+            alert('Function not loaded. Please refresh the page (Ctrl+F5) and try again.');
+          }
+        });
+      
+      // Visual feedback
+      item.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.02)';
+        this.style.boxShadow = '0 2px 8px rgba(125, 59, 197, 0.3)';
+      });
+      item.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.boxShadow = 'none';
+      });
+    });
+    
+    console.log(`✅ ${userListContainer.querySelectorAll('.payslip-user-item').length} payslip items ready - click handlers attached`);
+    
     return;
   }
   
-  // If not found on current page, fetch from API
+  // If not found on current page, fetch from fast JSON API
+  console.log('⚠️ No employees on current page, fetching from JSON API...');
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
   
-  fetch('/admin/employees', {
+  fetch('/admin/employees/payslip-users', {
+    method: 'GET',
     headers: {
       'X-CSRF-TOKEN': csrfToken,
-      'Accept': 'text/html'
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
     }
   })
-    .then(response => response.text())
-    .then(html => {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      const employees = doc.querySelectorAll('[data-employee-id]');
+    .then(response => {
+      console.log('API Response status:', response.status);
+      if (!response.ok) {
+        throw new Error('Network response was not ok: ' + response.status);
+      }
+      return response.json();
+    })
+    .then(data => {
+      console.log('✅✅✅ JSON received:', data);
+      console.log('Data type:', typeof data);
+      console.log('Data keys:', Object.keys(data || {}));
+      console.log('Success:', data?.success);
+      console.log('Employees array:', data?.employees);
+      console.log('Employees length:', data?.employees?.length);
       
-      if (employees.length === 0) {
-        userListContainer.innerHTML = '<div class="text-center py-4 text-muted">No employees found</div>';
+      if (!data || !data.success) {
+        console.error('❌ API response not successful:', data);
+        userListContainer.innerHTML = '<div class="text-center py-4 text-danger">Error: API response not successful</div>';
         return;
       }
       
+      if (!data.employees || !Array.isArray(data.employees) || data.employees.length === 0) {
+        console.error('❌ No employees found in API response');
+        console.error('Employees data:', data.employees);
+        userListContainer.innerHTML = '<div class="text-center py-4 text-muted">No employees found in database</div>';
+        return;
+      }
+      
+      console.log('✅ Employees count:', data.count || data.employees.length);
+      console.log('First employee:', data.employees[0]);
+      
       let userListHTML = '';
-      employees.forEach(emp => {
-        const empId = emp.getAttribute('data-employee-id');
-        const nameCell = emp.querySelector('td:nth-child(2) .fw-bold');
-        const empName = nameCell ? nameCell.textContent.trim() : 'Unknown';
-        const safeName = empName.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ').trim();
+      data.employees.forEach((emp, index) => {
+        const empId = emp.id || emp.ID || index;
+        const empName = emp.name || emp.Name || 'Unknown';
+        const safeName = String(empName).replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ').trim();
+        
+        console.log(`Processing employee ${index + 1}:`, { id: empId, name: empName });
         
         userListHTML += `
-          <div class="payslip-user-item" data-employee-id="${empId}" style="padding: 12px; margin-bottom: 8px; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: all 0.2s;" 
+          <div class="payslip-user-item" data-employee-id="${empId}" data-employee-name="${safeName}" 
+               style="padding: 12px; margin-bottom: 8px; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: all 0.2s;" 
                onmouseover="this.style.background='#edeaff';" 
-               onmouseout="this.style.background='#f8f9fa';"
-               onclick="openSalaryForm(${empId}, '${safeName}')">
+               onmouseout="this.style.background='#f8f9fa';">
             <div class="fw-bold" style="color: #333; font-size: 14px;">${empName}</div>
           </div>
         `;
       });
       
+      console.log('Generated HTML length:', userListHTML.length);
+      console.log('Setting innerHTML...');
       userListContainer.innerHTML = userListHTML;
+      console.log('✅ HTML set successfully!');
+      
+      // onclick attribute is already in HTML - it will work!
+      // Also add click event listener as backup
+      userListContainer.querySelectorAll('.payslip-user-item').forEach(item => {
+        item.style.cursor = 'pointer';
+        
+        // Add click event listener as backup (in case onclick doesn't work)
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const empId = this.getAttribute('data-employee-id');
+          const empName = this.getAttribute('data-employee-name') || this.querySelector('.fw-bold')?.textContent.trim() || 'Unknown';
+          
+          console.log('🔵🔵🔵 Click event listener triggered (API):', { empId, empName });
+          console.log('Function check:', typeof window.openSalaryForm);
+          console.log('Function in window:', 'openSalaryForm' in window);
+          
+          if (!empId) {
+            alert('Employee ID not found!');
+            return;
+          }
+          
+          // Try multiple ways to call the function
+          if (window.openSalaryForm && typeof window.openSalaryForm === 'function') {
+            console.log('✅✅✅ Calling window.openSalaryForm...');
+            try {
+              window.openSalaryForm(empId, empName);
+            } catch (error) {
+              console.error('❌ Error calling openSalaryForm:', error);
+              alert('Error opening form: ' + error.message);
+            }
+          } else {
+            console.error('❌❌❌ window.openSalaryForm function not found!');
+            console.error('Available functions:', Object.keys(window).filter(k => k.includes('Salary') || k.includes('salary')));
+            alert('Function not loaded. Please refresh the page (Ctrl+F5) and try again.');
+          }
+        });
+        
+        // Visual feedback
+        item.addEventListener('mouseenter', function() {
+          this.style.transform = 'scale(1.02)';
+          this.style.boxShadow = '0 2px 8px rgba(125, 59, 197, 0.3)';
+        });
+        item.addEventListener('mouseleave', function() {
+          this.style.transform = 'scale(1)';
+          this.style.boxShadow = 'none';
+        });
+      });
+      
+      console.log(`✅ ${userListContainer.querySelectorAll('.payslip-user-item').length} payslip items ready (JSON API) - fast loading!`);
     })
     .catch(error => {
-      console.error('Error loading users:', error);
-      userListContainer.innerHTML = '<div class="text-center py-4 text-danger">Error loading users</div>';
+      console.error('❌❌❌ Error loading users:', error);
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+      userListContainer.innerHTML = '<div class="text-center py-4 text-danger">Error loading users: ' + (error.message || 'Unknown error') + '</div>';
     });
 }
 
-// Open salary form for selected user
+// Make function globally available
+window.loadPayslipUsers = loadPayslipUsers;
+console.log('✅ loadPayslipUsers function defined:', typeof window.loadPayslipUsers);
+
+// Duplicate function removed - openSalaryForm is already defined above at line 1438
+
+// Also create a regular function for backward compatibility
 function openSalaryForm(employeeId, employeeName) {
-  window.currentPayslipEmployee = { id: employeeId, name: employeeName };
-  
-  // Fill form fields
-  const nameInput = document.getElementById('salaryEmployeeName');
-  const idInput = document.getElementById('salaryEmployeeId');
-  
-  if (nameInput) {
-    nameInput.value = employeeName;
-  }
-  if (idInput) {
-    idInput.value = employeeId;
-  }
-  
-  // Get employee details from table if available
-  const employeeRow = document.querySelector(`[data-employee-id="${employeeId}"]`);
-  if (employeeRow) {
-    const deptCell = employeeRow.querySelectorAll('td')[4];
-    const roleCell = employeeRow.querySelectorAll('td')[5];
-    
-    if (deptCell) {
-      const deptInput = document.querySelector('#salaryForm input[name="department"]');
-      if (deptInput) deptInput.value = deptCell.textContent.trim();
-    }
-    
-    if (roleCell) {
-      const roleInput = document.querySelector('#salaryForm input[name="designation"]');
-      if (roleInput) roleInput.value = roleCell.textContent.trim();
+  console.log('Regular openSalaryForm called:', { employeeId, employeeName });
+  if (window.openSalaryForm && typeof window.openSalaryForm === 'function') {
+    window.openSalaryForm(employeeId, employeeName);
+  } else {
+    console.error('window.openSalaryForm not available!');
+    console.log('Trying to define it again...');
+    // Try to define it again if missing
+    if (typeof window.openSalaryForm === 'undefined') {
+      alert('Salary form function is loading. Please wait a moment and try again.');
     }
   }
-  
-  // Show salary form modal
-  const salaryModal = new bootstrap.Modal(document.getElementById('salaryFormModal'));
-  salaryModal.show();
-  
-  // Close payroll sidebar
-  togglePayrollSidebar();
 }
+
+// Test function availability on page load
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('=== CHECKING openSalaryForm AVAILABILITY ===');
+  console.log('window.openSalaryForm exists:', typeof window.openSalaryForm !== 'undefined');
+  console.log('window.openSalaryForm type:', typeof window.openSalaryForm);
+  console.log('window.openSalaryForm value:', window.openSalaryForm);
+  
+  // Test if modal exists
+  const modal = document.getElementById('salaryFormModal');
+  console.log('salaryFormModal exists:', modal !== null);
+  
+  if (typeof window.openSalaryForm === 'undefined') {
+    console.warn('⚠️ window.openSalaryForm is not defined!');
+  } else {
+    console.log('✅ window.openSalaryForm is available!');
+  }
+});
 </script>
 <!-- SEARCH MODAL HTML (inserted via JS) -->
 <div id="searchNavModalOverlay" style="display:none;"></div>
@@ -1947,167 +2550,243 @@ function openLeavesApprovalPanel() {
 }
 </script>
 
-<!-- Salary Form Modal -->
+<!-- Salary Form Modal - Payslip Form -->
 <div class="modal fade" id="salaryFormModal" tabindex="-1" aria-labelledby="salaryFormModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header" style="background: #7d3bc5; color: #fff;">
-        <h5 class="modal-title" id="salaryFormModalLabel">Create Salary Slip</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-xl" style="max-width: 1000px;">
+    <div class="modal-content" style="background: #fff; border: none; border-radius: 0;">
+      <!-- Company Header -->
+      <div class="modal-header" style="background: #fff; border-bottom: none; padding: 25px 30px 15px;">
+        <div class="d-flex justify-content-between align-items-start w-100">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div style="width: 50px; height: 50px; background: #1e3a8a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 24px;">G</div>
+              <span style="color: #333; font-size: 14px; font-weight: 500;">COMPANY LOGO</span>
+            </div>
+            <h2 style="color: #1e3a8a; font-weight: 700; font-size: 24px; margin: 0; letter-spacing: 0.5px;">XYZ Company Pvt. Ltd.</h2>
+            <p style="color: #666; font-size: 13px; margin: 5px 0 0 0;">123 Business Avenue, City, State - 123456</p>
+            <p style="color: #666; font-size: 13px; margin: 2px 0 0 0;">Email: info@xyzcompany.com | Phone: 012-3456789</p>
+          </div>
+        </div>
       </div>
-      <div class="modal-body">
+      
+      <!-- PAYSLIP FOR THE MONTH Banner -->
+      <div style="background: #1e3a8a; padding: 15px 30px; margin: 0;">
+        <h3 style="color: #fff; font-weight: 700; font-size: 22px; margin: 0; text-align: center; letter-spacing: 1px;">PAYSLIP FOR THE MONTH OF <span id="payslipMonthYear">JANUARY 2024</span></h3>
+      </div>
+      
+      <div class="modal-body" style="background: #fff; padding: 0;">
         <form id="salaryForm">
           @csrf
           <input type="hidden" name="employee_id" id="salaryEmployeeId">
           
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Employee Name</label>
-              <input type="text" class="form-control" id="salaryEmployeeName" name="employee_name" readonly style="background: #f8f9fa;">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Employee ID</label>
-              <input type="text" class="form-control" name="employee_code" placeholder="Enter Employee ID">
+          <!-- Employee Details Section -->
+          <div style="background: #1e3a8a; padding: 12px 30px; margin: 0;">
+            <h5 style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Employee Details</h5>
+          </div>
+          <div style="padding: 20px 30px; background: #f9f9f9;">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Employee Name:</strong>
+                <input type="text" class="form-control" id="salaryEmployeeName" name="employee_name" readonly style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Employee ID:</strong>
+                <input type="text" class="form-control" id="salaryEmployeeIdDisplay" name="employee_id_display" readonly style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Department:</strong>
+                <input type="text" class="form-control" name="department" id="salaryDepartment" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Designation:</strong>
+                <input type="text" class="form-control" name="designation" id="salaryDesignation" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Date of Joining:</strong>
+                <input type="date" class="form-control" name="date_of_joining" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 14px;">Pay Period:</strong>
+                <input type="month" class="form-control" name="pay_period" id="payPeriod" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
             </div>
           </div>
           
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Department</label>
-              <input type="text" class="form-control" name="department" placeholder="Enter Department">
+          <!-- Earnings and Deductions Section -->
+          <div class="row" style="margin: 0;">
+            <!-- Earnings Table -->
+            <div class="col-md-6" style="padding: 0;">
+              <div style="background: #1e3a8a; padding: 12px 20px;">
+                <h5 style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Earnings</h5>
+              </div>
+              <table class="table" style="margin: 0; border-collapse: collapse; width: 100%;">
+                <thead>
+                  <tr style="background: #1e3a8a;">
+                    <th style="color: #fff; padding: 12px 20px; border: 1px solid #1e3a8a; font-weight: 600; font-size: 14px;">Earnings</th>
+                    <th style="color: #fff; padding: 12px 20px; border: 1px solid #1e3a8a; font-weight: 600; font-size: 14px; text-align: right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody style="background: #fff;">
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Basic Salary</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="basic_salary" id="basicSalary" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">House Rent Allowance</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="hra" id="hra" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Conveyance Allowance</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="conveyance" id="conveyance" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Medical Allowance</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="medical" id="medical" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Special Allowance</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="special_allowance" id="specialAllowance" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Bonus / Incentives</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="bonus_incentives" id="bonusIncentives" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr style="background: #1e3a8a; font-weight: 600;">
+                    <td style="padding: 12px 20px; border: 1px solid #1e3a8a; color: #fff; font-size: 14px;">Total Earnings (A)</td>
+                    <td style="padding: 12px 20px; border: 1px solid #1e3a8a; text-align: right; color: #fff; font-size: 14px;" id="grossEarnings">0</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Designation</label>
-              <input type="text" class="form-control" name="designation" placeholder="Enter Designation">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Date of Joining</label>
-              <input type="date" class="form-control" name="date_of_joining">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Pay Period</label>
-              <input type="text" class="form-control" name="pay_period" placeholder="e.g., November, 2025">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Branch</label>
-              <input type="text" class="form-control" name="branch" placeholder="Enter Branch">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold">Location</label>
-              <input type="text" class="form-control" name="location" placeholder="Enter Location">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-12">
-              <label class="form-label fw-bold">Salary</label>
-              <input type="number" class="form-control" name="salary" placeholder="Enter Salary Amount" step="0.01">
-            </div>
-          </div>
-          
-          <hr>
-          <h6 class="fw-bold mb-3">Earnings</h6>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Actual Salary</label>
-              <input type="number" class="form-control" name="actual_salary" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Basic Salary</label>
-              <input type="number" class="form-control" name="basic_salary" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">HRA</label>
-              <input type="number" class="form-control" name="hra" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Conveyance Allowance</label>
-              <input type="number" class="form-control" name="conveyance" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Medical Allowance</label>
-              <input type="number" class="form-control" name="medical" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Other Allowances</label>
-              <input type="number" class="form-control" name="other_allowances" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <hr>
-          <h6 class="fw-bold mb-3">Deductions</h6>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Provident Fund (PF)</label>
-              <input type="number" class="form-control" name="pf" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Professional Tax</label>
-              <input type="number" class="form-control" name="professional_tax" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Income Tax</label>
-              <input type="number" class="form-control" name="income_tax" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Loan / Advance</label>
-              <input type="number" class="form-control" name="loan_advance" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Short Time Deduction</label>
-              <input type="number" class="form-control" name="short_time_deduction" placeholder="0.00" step="0.01">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Other Deductions</label>
-              <input type="number" class="form-control" name="other_deductions" placeholder="0.00" step="0.01">
-            </div>
-          </div>
-          
-          <hr>
-          <h6 class="fw-bold mb-3">Payment Details</h6>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Payment Mode</label>
-              <select class="form-control" name="payment_mode">
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cash">Cash</option>
-                <option value="Cheque">Cheque</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Bank Name</label>
-              <input type="text" class="form-control" name="bank_name" placeholder="Enter Bank Name">
+            
+            <!-- Deductions Table -->
+            <div class="col-md-6" style="padding: 0;">
+              <div style="background: #1e3a8a; padding: 12px 20px;">
+                <h5 style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Deductions</h5>
+              </div>
+              <table class="table" style="margin: 0; border-collapse: collapse; width: 100%;">
+                <thead>
+                  <tr style="background: #1e3a8a;">
+                    <th style="color: #fff; padding: 12px 20px; border: 1px solid #1e3a8a; font-weight: 600; font-size: 14px;">Deductions</th>
+                    <th style="color: #fff; padding: 12px 20px; border: 1px solid #1e3a8a; font-weight: 600; font-size: 14px; text-align: right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody style="background: #fff;">
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Provident Fund (PF)</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="pf" id="pf" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Professional Tax</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="professional_tax" id="professionalTax" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Income Tax</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="income_tax" id="incomeTax" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Loan / Advance</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="loan_advance" id="loanAdvance" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; color: #333; font-size: 14px;">Other Deductions</td>
+                    <td style="padding: 12px 20px; border: 1px solid #ddd; text-align: right;">
+                      <input type="number" class="form-control" name="other_deductions" id="otherDeductions" placeholder="0" step="0.01" style="border: none; text-align: right; padding: 0; background: transparent; font-size: 14px; width: 100px;">
+                    </td>
+                  </tr>
+                  <tr style="background: #1e3a8a; font-weight: 600;">
+                    <td style="padding: 12px 20px; border: 1px solid #1e3a8a; color: #fff; font-size: 14px;">Total Deductions (B)</td>
+                    <td style="padding: 12px 20px; border: 1px solid #1e3a8a; text-align: right; color: #fff; font-size: 14px;" id="totalDeductions">0</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
           
-          <div class="row mb-3">
-            <div class="col-md-12">
-              <label class="form-label">Account Number</label>
-              <input type="text" class="form-control" name="account_number" placeholder="Enter Account Number">
+          <!-- Net Salary Section -->
+          <div style="background: #1e3a8a; padding: 12px 30px; margin: 0;">
+            <h5 style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Net Salary</h5>
+          </div>
+          <div style="padding: 20px 30px; background: #f9f9f9;">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 16px;">Net Pay:</strong>
+                <div id="netPay" style="color: #1e3a8a; font-size: 24px; font-weight: 700; margin-top: 5px;">₹ 0.00</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <strong style="color: #333; font-size: 16px;">Net Pay (in words):</strong>
+                <div id="netPayWords" style="color: #666; font-size: 14px; margin-top: 5px; font-style: italic;">Zero Rupees Only</div>
+              </div>
             </div>
           </div>
           
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary" style="background: #7d3bc5; border-color: #7d3bc5;">Generate Payslip</button>
+          <!-- Payment Details Section -->
+          <div style="background: #1e3a8a; padding: 12px 30px; margin: 0;">
+            <h5 style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Payment Details</h5>
+          </div>
+          <div style="padding: 20px 30px; background: #f9f9f9;">
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <strong style="color: #333; font-size: 14px;">Payment Mode:</strong>
+                <input type="text" class="form-control" name="payment_mode" value="Bank Transfer" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-4 mb-3">
+                <strong style="color: #333; font-size: 14px;">Bank Name:</strong>
+                <input type="text" class="form-control" name="bank_name" placeholder="ABC Bank" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+              <div class="col-md-4 mb-3">
+                <strong style="color: #333; font-size: 14px;">Account Number:</strong>
+                <input type="text" class="form-control" name="account_number" placeholder="XXXX5678" style="background: #fff; border: 1px solid #ddd; padding: 8px; margin-top: 5px;">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Footer -->
+          <div style="padding: 20px 30px; background: #fff; border-top: 1px solid #ddd;">
+            <p style="color: #666; font-size: 12px; margin: 0 0 15px 0; text-align: center;">This is a computer-generated salary slip and does not require a signature.</p>
+            <div class="row">
+              <div class="col-md-6">
+                <strong style="color: #333; font-size: 14px;">Authorized By:</strong>
+                <div style="border-bottom: 1px solid #333; margin-top: 30px; width: 200px;"></div>
+              </div>
+              <div class="col-md-6">
+                <strong style="color: #333; font-size: 14px;">Date:</strong>
+                <div style="border-bottom: 1px solid #333; margin-top: 30px; width: 200px;"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div style="padding: 20px 30px; background: #f9f9f9; border-top: 1px solid #ddd;">
+            <div class="d-flex gap-3">
+              <button type="button" id="calculateSalaryBtn" class="btn" style="background: #1e3a8a; color: #fff; padding: 12px 30px; border-radius: 5px; font-weight: 600; font-size: 16px; border: none; flex: 1;">
+                CALCULATE SALARY
+              </button>
+              <button type="submit" class="btn" style="background: #16a34a; color: #fff; padding: 12px 30px; border-radius: 5px; font-weight: 600; font-size: 16px; border: none; flex: 1;">
+                GENERATE PAYSLIP
+              </button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="background: #dc2626; color: #fff; padding: 12px 20px; border-radius: 5px; font-weight: 600; font-size: 16px; border: none;"></button>
+            </div>
           </div>
         </form>
       </div>
@@ -2131,35 +2810,172 @@ function openLeavesApprovalPanel() {
 </div>
 
 <script>
-// Handle salary form submission
+// Calculate Salary Function
+function calculateSalary() {
+  const form = document.getElementById('salaryForm');
+  if (!form) return;
+  
+  // Get earnings
+  const basicSalary = parseFloat(document.getElementById('basicSalary')?.value || 0);
+  const hra = parseFloat(document.getElementById('hra')?.value || 0);
+  const conveyance = parseFloat(document.getElementById('conveyance')?.value || 0);
+  const medical = parseFloat(document.getElementById('medical')?.value || 0);
+  const otherAllowances = parseFloat(document.getElementById('otherAllowances')?.value || 0);
+  
+  // Calculate gross earnings
+  const grossEarnings = basicSalary + hra + conveyance + medical + otherAllowances;
+  
+  // Get deductions
+  const pf = parseFloat(document.getElementById('pf')?.value || 0);
+  const professionalTax = parseFloat(document.getElementById('professionalTax')?.value || 0);
+  const incomeTax = parseFloat(document.getElementById('incomeTax')?.value || 0);
+  const loanAdvance = parseFloat(document.getElementById('loanAdvance')?.value || 0);
+  const otherDeductions = parseFloat(document.getElementById('otherDeductions')?.value || 0);
+  
+  // Calculate total deductions
+  const totalDeductions = pf + professionalTax + incomeTax + loanAdvance + otherDeductions;
+  
+  // Calculate net salary
+  const netSalary = grossEarnings - totalDeductions;
+  
+  // Update display
+  const grossEarningsEl = document.getElementById('grossEarnings');
+  if (grossEarningsEl) {
+    grossEarningsEl.textContent = grossEarnings.toLocaleString('en-IN', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    });
+  }
+  
+  const totalDeductionsEl = document.getElementById('totalDeductions');
+  if (totalDeductionsEl) {
+    totalDeductionsEl.textContent = totalDeductions.toLocaleString('en-IN', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    });
+  }
+  
+  // Display net pay
+  const netPayEl = document.getElementById('netPay');
+  if (netPayEl) {
+    netPayEl.textContent = '₹ ' + netSalary.toLocaleString('en-IN', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    });
+  }
+  
+  // Convert to words
+  const netPayWordsEl = document.getElementById('netPayWords');
+  if (netPayWordsEl) {
+    netPayWordsEl.textContent = convertNumberToWords(netSalary) + ' Only';
+  }
+  
+  console.log('Salary Calculated:', {
+    grossEarnings: grossEarnings,
+    totalDeductions: totalDeductions,
+    netSalary: netSalary
+  });
+}
+
+// Convert number to words (Indian format)
+function convertNumberToWords(amount) {
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  
+  if (amount === 0) return 'Zero';
+  
+  const rupees = Math.floor(amount);
+  const paise = Math.round((amount - rupees) * 100);
+  
+  function convertHundreds(num) {
+    if (num === 0) return '';
+    if (num < 20) return ones[num];
+    if (num < 100) {
+      const ten = Math.floor(num / 10);
+      const one = num % 10;
+      return tens[ten] + (one > 0 ? ' ' + ones[one] : '');
+    }
+    const hundred = Math.floor(num / 100);
+    const remainder = num % 100;
+    return ones[hundred] + ' Hundred' + (remainder > 0 ? ' ' + convertHundreds(remainder) : '');
+  }
+  
+  function convertThousands(num) {
+    if (num < 100) return convertHundreds(num);
+    const thousand = Math.floor(num / 1000);
+    const remainder = num % 1000;
+    return convertHundreds(thousand) + ' Thousand' + (remainder > 0 ? ' ' + convertHundreds(remainder) : '');
+  }
+  
+  function convertLakhs(num) {
+    if (num < 100000) return convertThousands(num);
+    const lakh = Math.floor(num / 100000);
+    const remainder = num % 100000;
+    return convertHundreds(lakh) + ' Lakh' + (remainder > 0 ? ' ' + convertThousands(remainder) : '');
+  }
+  
+  let result = convertLakhs(rupees) + ' Rupees';
+  if (paise > 0) {
+    result += ' and ' + convertHundreds(paise) + ' Paise';
+  }
+  
+  return result;
+}
+
+// Handle Calculate Salary Button
 document.addEventListener('DOMContentLoaded', function() {
+  const calculateBtn = document.getElementById('calculateSalaryBtn');
+  if (calculateBtn) {
+    calculateBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      calculateSalary();
+    });
+  }
+  
+  // Auto-calculate when inputs change
   const salaryForm = document.getElementById('salaryForm');
+  if (salaryForm) {
+    // Get all earning and deduction input fields
+    const earningInputs = ['basicSalary', 'hra', 'conveyance', 'medical', 'specialAllowance', 'bonusIncentives'];
+    const deductionInputs = ['pf', 'professionalTax', 'incomeTax', 'loanAdvance', 'otherDeductions'];
+    
+    [...earningInputs, ...deductionInputs].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) {
+        input.addEventListener('input', function() {
+          // Auto-calculate after a short delay
+          setTimeout(calculateSalary, 300);
+        });
+      }
+    });
+  }
+  
+  // Handle salary form submission
   if (salaryForm) {
     salaryForm.addEventListener('submit', function(e) {
       e.preventDefault();
       
+      // Calculate final salary before submission
+      calculateSalary();
+      
       const formData = new FormData(this);
       const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       
-      // Calculate totals
-      const actualSalary = parseFloat(formData.get('actual_salary') || 0);
+      // Get calculated values
+      const netSalary = parseFloat(document.getElementById('calculatedSalary')?.textContent.replace(/[^\d.]/g, '') || 0);
+      
+      // Calculate final values for payslip
       const basicSalary = parseFloat(formData.get('basic_salary') || 0);
-      const hra = parseFloat(formData.get('hra') || 0);
-      const conveyance = parseFloat(formData.get('conveyance') || 0);
-      const medical = parseFloat(formData.get('medical') || 0);
-      const otherAllowances = parseFloat(formData.get('other_allowances') || 0);
+      const benefits = parseFloat(formData.get('benefits') || 0);
+      const bonuses = parseFloat(formData.get('bonuses') || 0) + parseFloat(formData.get('bonuses_2') || 0);
+      const healthInsurance = parseFloat(formData.get('health_insurance') || 0);
+      const other = parseFloat(formData.get('other') || 0);
+      const taxes = basicSalary * 0.10;
       
-      const totalEarnings = actualSalary || (basicSalary + hra + conveyance + medical + otherAllowances);
-      
-      const pf = parseFloat(formData.get('pf') || 0);
-      const professionalTax = parseFloat(formData.get('professional_tax') || 0);
-      const incomeTax = parseFloat(formData.get('income_tax') || 0);
-      const loanAdvance = parseFloat(formData.get('loan_advance') || 0);
-      const shortTimeDeduction = parseFloat(formData.get('short_time_deduction') || 0);
-      const otherDeductions = parseFloat(formData.get('other_deductions') || 0);
-      
-      const totalDeductions = pf + professionalTax + incomeTax + loanAdvance + shortTimeDeduction + otherDeductions;
-      const netPayable = totalEarnings - totalDeductions;
+      const totalEarnings = basicSalary + benefits + bonuses;
+      const totalDeductions = taxes + healthInsurance + other;
+      const netPayable = netSalary;
       
       // Generate payslip HTML
       generatePayslipHTML(formData, totalEarnings, totalDeductions, netPayable);

@@ -2,6 +2,29 @@
 @section('content')
 <div class="container-fluid py-4">
   <div class="card p-4">
+    @if(session('success'))
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Success!</strong> {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
+    @if(session('error'))
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Error!</strong> {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
+    @if($errors->any())
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Validation Error!</strong>
+        <ul class="mb-0">
+          @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+          @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
       <h2 class="mb-0">Teams</h2>
       <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -48,8 +71,8 @@
               <td><input type="checkbox" /></td>
               <td>
                 <div class="d-flex align-items-center">
-                  @if($employee->profile_pic)
-                    <img src="/{{ $employee->profile_pic }}" class="rounded-circle me-2" width="40" height="40" alt="Profile" />
+                  @if($employee->profile_picture ?? $employee->profile_pic)
+                    <img src="/{{ $employee->profile_picture ?? $employee->profile_pic }}" class="rounded-circle me-2" width="40" height="40" alt="Profile" />
                   @else
                     <img src="https://randomuser.me/api/portraits/men/{{ 20 + $employee->id % 30 }}.jpg" class="rounded-circle me-2" width="40" height="40" alt="Profile" />
                   @endif
@@ -62,13 +85,13 @@
                 </div>
               </td>
               <td>
-                <div class="fw-bold">{{ $employee->contact_number ?? $employee->phone ?? '-' }}</div>
+                <div class="fw-bold">{{ $employee->phone_number ?? $employee->phone ?? '-' }}</div>
                 <small class="text-muted">{{ $employee->email }}</small>
               </td>
               <td><span class="badge bg-success-subtle text-success">Available</span></td>
-              <td>{{ $employee->dept_name ?? $employee->department ?? '--' }}</td>
-              <td>{{ $employee->role ?? $employee->role_title ?? '--' }}</td>
-              <td>{{ $employee->shift_hour ?? $employee->shifting_time ?? '--' }}</td>
+              <td>{{ $employee->department ?? '--' }}</td>
+              <td>{{ $employee->role_title ?? '--' }}</td>
+              <td>{{ $employee->shift_hours ?? '--' }}</td>
 <td class='d-flex align-items-center gap-1'>
   <button type='button' class='btn btn-sm btn-info employee-view d-flex align-items-center justify-content-center'>
     <i class='bi bi-eye-fill me-1' style='font-size:1.12em;color:#fff;'></i>View
@@ -844,21 +867,14 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
     
-    // FINAL WORKING FIX: Ensure form submits properly
+    // FINAL WORKING FIX: Ensure form submits properly to database
     // Form will submit naturally without any JavaScript interference
-    // Just make sure form properties are correct
     const form = document.getElementById('employee-register-form');
     if (form) {
       // Ensure form has correct properties
-      if (!form.action || form.action === '') {
-        form.action = '/admin/employees';
-      }
-      if (!form.method || form.method === '') {
-        form.method = 'POST';
-      }
-      if (!form.enctype || form.enctype === '') {
-        form.enctype = 'multipart/form-data';
-      }
+      form.action = '/admin/employees';
+      form.method = 'POST';
+      form.enctype = 'multipart/form-data';
       
       console.log('Form configured:', {
         action: form.action,
@@ -866,8 +882,13 @@ document.addEventListener('DOMContentLoaded', function() {
         enctype: form.enctype
       });
       
+      // REMOVE any existing submit event listeners that might block form submission
+      const newForm = form.cloneNode(true);
+      form.parentNode.replaceChild(newForm, form);
+      
       // NO event listener attached - form will submit naturally when submit button clicked
-      // Data will save to database and page will reload showing team list
+      // Data will save to database via EmployeeController@store
+      // Page will reload and show updated team list via EmployeeController@index
     }
     
     // When modal opens, force enable inputs
@@ -1493,7 +1514,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Load existing departments on page load for buttons
     function loadDepartmentsForButtons() {
-      fetch('/admin/departments', {
+      fetch('/admin/departments ', {
         method: 'GET',
         headers: {
           'Accept': 'application/json',
@@ -1508,7 +1529,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!container.querySelector(`[data-dept="${dept.name}"]`)) {
               const button = document.createElement('button');
               button.type = 'button';
-              button.className = 'btn btn-outline-secondary';
+              button.className = 'btn btn-outline-secondary'; 
               button.setAttribute('data-dept', dept.name);
               button.textContent = dept.name;
               button.style.marginRight = '8px';

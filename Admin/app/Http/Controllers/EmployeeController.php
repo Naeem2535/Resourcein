@@ -23,20 +23,18 @@ class EmployeeController extends Controller
                 ->get()
                 ->map(function($user) {
                     // Convert stdClass to array for easier access in view
+                    // Database columns: department, role_title, phone_number, shift_hours, profile_picture
                     return (object) [
                         'id' => $user->id,
                         'name' => $user->name ?? null,
                         'email' => $user->email ?? null,
-                        'phone' => $user->phone ?? null,
-                        'contact_number' => $user->contact_number ?? null,
+                        'phone' => $user->phone_number ?? null,
+                        'phone_number' => $user->phone_number ?? null,
                         'department' => $user->department ?? null,
-                        'dept_name' => $user->dept_name ?? null,
                         'role_title' => $user->role_title ?? null,
-                        'role' => $user->role ?? null,
-                        'shifting_time' => $user->shifting_time ?? null,
-                        'shift_hour' => $user->shift_hour ?? null,
-                        'company_role' => $user->company_role ?? null,
-                        'profile_pic' => $user->profile_pic ?? null,
+                        'shift_hours' => $user->shift_hours ?? null,
+                        'profile_pic' => $user->profile_picture ?? null,
+                        'profile_picture' => $user->profile_picture ?? null,
                     ];
                 });
         } catch (\Exception $e) {
@@ -110,24 +108,24 @@ class EmployeeController extends Controller
             $validated['password'] = bcrypt($validated['password']);
 
             // DIRECT FIX: Use DB::table to ensure data saves to database
-            // Database columns: dept_name, role, contact_number, shift_hour
-            // Form fields: department, role_title, phone, shifting_time
+            // Database columns: department, role_title, phone_number, shift_hours, profile_picture
+            // Form fields: department, role_title, phone, shifting_time, profile_pic
             
             $insertData = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => $validated['password'],
-                'dept_name' => $validated['department'] ?? null,
-                'role' => $validated['role_title'] ?? null,
-                'contact_number' => $validated['phone'] ?? null,
-                'shift_hour' => $validated['shifting_time'] ?? null,
+                'department' => $validated['department'] ?? null,
+                'role_title' => $validated['role_title'] ?? null,
+                'phone_number' => $validated['phone'] ?? null,
+                'shift_hours' => $validated['shifting_time'] ?? null,
                 'created_at' => now(),
-                'updated_at' => now(),
+                // Note: updated_at column doesn't exist in database, so removed
             ];
             
-            // Add profile_pic if uploaded
+            // Add profile_picture if uploaded
             if (isset($validated['profile_pic'])) {
-                $insertData['profile_pic'] = $validated['profile_pic'];
+                $insertData['profile_picture'] = $validated['profile_pic'];
             }
 
             // Log employee data before creating
@@ -174,9 +172,94 @@ class EmployeeController extends Controller
     }
 
     /**
+     * Get employee data by ID (for API calls)
+     */
+    /**
+     * Get employees list for payslip sidebar (JSON API)
+     */
+    public function getPayslipUsers()
+    {
+        try {
+            \Log::info('getPayslipUsers called');
+            
+            $employees = DB::table('users')
+                ->select('id', 'name', 'email', 'department', 'role_title')
+                ->whereNotNull('name')
+                ->where('name', '!=', '')
+                ->orderBy('name', 'asc')
+                ->get();
+            
+            \Log::info('Employees fetched from DB:', ['count' => $employees->count()]);
+            
+            $employeesArray = $employees->map(function($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name ?? 'Unknown',
+                    'email' => $user->email ?? '',
+                    'department' => $user->department ?? '',
+                    'role_title' => $user->role_title ?? '',
+                ];
+            })->values()->toArray();
+            
+            \Log::info('Employees array prepared:', ['count' => count($employeesArray)]);
+            
+            return response()->json([
+                'success' => true,
+                'employees' => $employeesArray,
+                'count' => count($employeesArray)
+            ], 200, [], JSON_UNESCAPED_UNICODE);
+        } catch (\Exception $e) {
+            \Log::error('Error fetching payslip users: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'employees' => [],
+                'count' => 0
+            ], 500);
+        }
+    }
+
+    public function getData($id)
+    {
+        try {
+            $employee = DB::table('users')
+                ->where('id', $id)
+                ->first();
+            
+            if (!$employee) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee not found'
+                ], 404);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'employee' => [
+                    'id' => $employee->id,
+                    'name' => $employee->name ?? null,
+                    'email' => $employee->email ?? null,
+                    'phone_number' => $employee->phone_number ?? null,
+                    'department' => $employee->department ?? null,
+                    'role_title' => $employee->role_title ?? null,
+                    'shift_hours' => $employee->shift_hours ?? null,
+                    'profile_picture' => $employee->profile_picture ?? null,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error fetching employee data: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching employee data'
+            ], 500);
+        }
+    }
+
+    /**
      * Update the specified employee in storage.
      */
-    public function update(Request $request, $id)
+public function update(Request $request, $id)
     {
         $employee = User::findOrFail($id);
 
